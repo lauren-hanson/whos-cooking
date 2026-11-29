@@ -1,6 +1,6 @@
 class MealsController < ApplicationController
   before_action :set_trip
-  before_action :set_meal, only: [ :edit, :update, :destroy, :cleanup ]
+  before_action :set_meal, only: [ :edit, :update, :destroy, :cleanup, :merge ]
 
   def new
     date = Date.iso8601(params[:date].to_s) rescue nil
@@ -17,8 +17,10 @@ class MealsController < ApplicationController
     if @meal.save
       remember_name(@meal.cook)
       redirect_to trip_path(@trip, anchor: @meal.slot_key), notice: "#{@meal.title} is yours. Thanks, #{@meal.cook}!"
-    elsif (existing = @trip.meals.find_by(date: @meal.date, kind: @meal.kind))
-      redirect_to trip_path(@trip, anchor: existing.slot_key), alert: "#{existing.cook} just claimed that meal."
+    elsif (@taken_by = @trip.meals.find_by(date: @meal.date, kind: @meal.kind))
+      # Someone covered it while this person was typing: keep their plan on screen
+      # and offer to add it to the other meal instead of throwing it away.
+      render :new, status: :conflict
     else
       render :new, status: :unprocessable_entity
     end
@@ -34,6 +36,25 @@ class MealsController < ApplicationController
     else
       render :edit, status: :unprocessable_entity
     end
+  rescue ActiveRecord::StaleObjectError
+    # Someone else saved this meal while this person was editing. Show what they
+    # changed, keep this person's edits in the form, and let a second save win.
+    @theirs = @meal.reload.dup
+    @meal.assign_attributes(meal_params.except(:date, :kind, :lock_version))
+    render :edit, status: :conflict
+  end
+
+  # Add a plan to a meal someone else already covers, as a note plus things to buy.
+  def merge
+    plan = params.expect(meal: [ :cook, :dish, :ingredients_text, :notes ])
+    who = plan[:cook].to_s.strip.presence || my_name.presence || "Someone"
+    line = [ plan[:dish].to_s.strip.presence, plan[:notes].to_s.strip.presence ].compact.join(". ")
+    @meal.notes = [ @meal.notes.presence, "#{who}: #{line.presence || "wants to help"}" ].compact.join("\n").first(1000)
+    extra = plan[:ingredients_text].to_s.strip
+    @meal.ingredients_text = [ @meal.ingredients_text, extra ].reject(&:blank?).join("\n") if extra.present?
+    @meal.save!
+    remember_name(who) if my_name.blank? && who != "Someone"
+    redirect_to trip_path(@trip, anchor: @meal.slot_key), notice: "Added your plan to #{@meal.cook}'s #{@meal.title}."
   end
 
   def destroy
@@ -76,6 +97,6 @@ class MealsController < ApplicationController
     end
 
     def meal_params
-      params.expect(meal: [ :date, :kind, :cook, :dish, :ingredients_text, :notes ])
+      params.expect(meal: [ :date, :kind, :cook, :dish, :ingredients_text, :notes, :lock_version ])
     end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_191121) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_195358) do
   create_table "meals", force: :cascade do |t|
     t.integer "trip_id", null: false
     t.date "date", null: false
@@ -21,6 +21,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_191121) do
     t.text "notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "lock_version", default: 0, null: false
     t.index ["trip_id", "date", "kind"], name: "index_meals_on_trip_id_and_date_and_kind", unique: true
     t.index ["trip_id"], name: "index_meals_on_trip_id"
   end

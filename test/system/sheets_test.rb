@@ -120,6 +120,26 @@ class SheetsTest < ApplicationSystemTestCase
     within(:id, "2026-12-03-dinner") { assert_text "Taco bar" }
   end
 
+  test "someone covers the meal while you type: your plan is kept and can be added to theirs" do
+    visit trip_path(@trip)
+    pick_day "Sat"
+    within(:id, "2026-12-05-lunch") { click_on "I'll cover this" }
+    within("dialog.sheet[open]") do
+      fill_in "Who's covering it", with: "Lee"
+      fill_in "What's the plan", with: "Sandwiches"
+    end
+
+    @trip.meals.create!(date: Date.new(2026, 12, 5), kind: "lunch", cook: "Kim", dish: "Soup")  # meanwhile, Kim
+    assert_selector "dialog.sheet[open]"   # a live refresh doesn't close the open sheet
+    within("dialog.sheet[open]") { click_on "Save meal" }
+
+    assert_text "Kim just covered Saturday lunch (Soup)"
+    assert_field "What's the plan", with: "Sandwiches"
+    click_on "Add to Kim's meal"
+    assert_selector ".toast", text: "Added your plan to Kim's Saturday lunch."
+    within(:id, "2026-12-05-lunch") { assert_text "Lee: Sandwiches" }
+  end
+
   private
     def pick_day(dow)
       find(".day-tab", text: /#{dow}/i).click

@@ -41,10 +41,32 @@ class TripFlowTest < ActionDispatch::IntegrationTest
   test "second person claiming the same meal is told who has it" do
     trip = create_trip
     trip.meals.create!(date: Date.new(2026, 12, 3), kind: "dinner", cook: "Kim")
-    post trip_meals_path(trip), params: { meal: { date: "2026-12-03", kind: "dinner", cook: "Lee" } }
-    follow_redirect!
-    assert_select "#flash p[data-kind=alert]", /Kim just claimed that meal/
-    assert_equal "Kim", trip.meals.sole.cook
+    post trip_meals_path(trip), params: { meal: { date: "2026-12-03", kind: "dinner", cook: "Lee", dish: "Pizza", ingredients_text: "dough" } }
+    assert_response :conflict
+    assert_select ".warn-box", /Kim just covered Thursday dinner/
+    assert_select "input[name='meal[dish]'][value=Pizza]"
+    assert_select "form[action=?] input[type=submit][value=?]", merge_trip_meal_path(trip, trip.meals.sole), "Add to Kim's meal"
+
+    post merge_trip_meal_path(trip, trip.meals.sole), params: { meal: { cook: "Lee", dish: "Pizza", ingredients_text: "dough", notes: "" } }
+    meal = trip.meals.sole
+    assert_equal [ "Kim", "Lee: Pizza" ], [ meal.cook, meal.notes ]
+    assert_equal [ "dough" ], meal.shopping_items.map(&:name)
+  end
+
+  test "a stale edit keeps your changes and shows theirs" do
+    trip = create_trip
+    meal = trip.meals.create!(date: Date.new(2026, 12, 3), kind: "dinner", cook: "Kim", dish: "Tacos")
+    seen = meal.lock_version
+    meal.update!(dish: "Burritos")   # someone else saves first
+
+    patch trip_meal_path(trip, meal), params: { meal: { cook: "Kim", dish: "Fajitas", lock_version: seen } }
+    assert_response :conflict
+    assert_select ".warn-box", /It now says: Kim, Burritos/
+    assert_select "input[name='meal[dish]'][value=Fajitas]"
+    assert_equal "Burritos", meal.reload.dish
+
+    patch trip_meal_path(trip, meal), params: { meal: { cook: "Kim", dish: "Fajitas", lock_version: meal.lock_version } }
+    assert_equal "Fajitas", meal.reload.dish
   end
 
   test "invalid trip shows errors" do

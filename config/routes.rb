@@ -12,6 +12,7 @@ Rails.application.routes.draw do
     patch "notes", to: "trips#update"
     resources :meals, only: [ :new, :create, :edit, :update, :destroy ] do
       post :cleanup, on: :member
+      post :merge, on: :member
       post :restore, on: :collection
     end
     resources :shopping_items, only: [ :update ]

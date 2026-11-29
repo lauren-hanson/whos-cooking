@@ -1,17 +1,32 @@
-<%= form_with model: meal, url: meal.persisted? ? trip_meal_path(trip, meal) : trip_meals_path(trip), class: "stack",
+<% taken_by = local_assigns[:taken_by]; theirs = local_assigns[:theirs] %>
+<%= form_with model: meal, url: taken_by ? merge_trip_meal_path(trip, taken_by) : (meal.persisted? ? trip_meal_path(trip, meal) : trip_meals_path(trip)),
+      method: (taken_by || !meal.persisted?) ? :post : :patch, class: "stack",
       data: { turbo_frame: "_top" } do |f| %>
   <div class="sheet-head">
     <h3><%= trip.name %></h3>
     <h1 id="sheet-title"><%= slot_title(meal).capitalize %></h1>
     <p class="dates"><%= short_date(meal.date) %></p>
   </div>
-  <%= render "shared/errors", record: meal %>
+  <%= render "shared/errors", record: meal unless taken_by %>
+  <% if taken_by %>
+    <div class="notice warn-box" role="alert">
+      <strong><%= taken_by.cook %> just covered <%= meal.title %><%= " (#{taken_by.dish})" if taken_by.dish.present? %>.</strong>
+      Your plan is still here. Add it to <%= taken_by.cook %>'s meal as a note, or go back and pick another meal.
+    </div>
+  <% elsif theirs %>
+    <div class="notice warn-box" role="alert">
+      <strong>Someone changed this meal while you were editing.</strong>
+      It now says: <%= theirs.cook %>, <%= theirs.dish.presence || "plan to be decided" %>.
+      Your edits are below. Save again to use yours, or cancel to keep theirs.
+    </div>
+  <% end %>
   <% if meal.persisted? && my_name.present? && !meal.cook_was.to_s.casecmp?(my_name) %>
     <p class="warn"><%= meal.cook_was %> has this meal. Check with them before changing it.</p>
   <% end %>
   <% if trip.notes.present? %>
     <div class="notice"><strong>House notes:</strong> <span class="note" style="color:var(--fg)"><%= trip.notes %></span></div>
   <% end %>
+  <%= f.hidden_field :lock_version if meal.persisted? %>
   <%= f.hidden_field :date %>
   <%= f.hidden_field :kind %>
   <%= f.label :cook do %>Who's covering it<%= f.text_field :cook, required: true, maxlength: 60, placeholder: "Your name", autofocus: meal.cook.blank? %><% end %>
@@ -20,11 +35,11 @@
   <%= f.label :ingredients_text do %>Things to buy (optional)<%= f.text_area :ingredients_text, rows: 4, placeholder: "One per line or comma separated. Skip it if you're ordering in." %><% end %>
   <%= f.label :notes do %>Notes<%= f.text_area :notes, rows: 2, maxlength: 1000, placeholder: "Pickup time, oven or grill needs, recipe link" %><% end %>
   <div class="actions fill">
-    <%= f.submit "Save meal", class: "primary" %>
+    <%= f.submit taken_by ? "Add to #{taken_by.cook}'s meal" : "Save meal", class: "primary" %>
     <%= link_to "Cancel", trip_path(trip, anchor: meal.slot_key), class: "btn", data: { action: "modal#close" } %>
   </div>
 <% end %>
-<% if meal.persisted? %>
+<% if meal.persisted? && !theirs %>
   <%= button_to "Give up this meal", trip_meal_path(trip, meal), method: :delete, class: "ghost danger",
         form_class: "give-up", form: { data: { turbo_confirm: "Give up #{meal.title}? #{meal.cook_was}'s plan and things to buy will be removed for everyone. You can undo right after.", turbo_frame: "_top" } } %>
 <% end %>
