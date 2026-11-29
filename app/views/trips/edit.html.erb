@@ -5,7 +5,7 @@
     <h1 style="font-size:32px">Allergies &amp; house notes</h1>
   </div>
   <%= render "shared/errors", record: @trip %>
-  <%= f.label :notes do %>Notes for every cook<%= f.text_area :notes, rows: 10, maxlength: 4000, autofocus: true,
+  <%= f.label :notes do %>Notes for everyone planning a meal<%= f.text_area :notes, rows: 10, maxlength: 4000, autofocus: true,
         placeholder: "e.g. Sam: no nuts. Grandpa: low salt. 11 people, 3 kids. Grill on the deck, small oven." %><% end %>
   <div class="actions fill">
     <%= f.submit "Save notes", class: "primary" %>

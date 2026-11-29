@@ -13,10 +13,11 @@
   <% end %>
   <%= f.hidden_field :date %>
   <%= f.hidden_field :kind %>
-  <%= f.label :cook do %>Who's cooking<%= f.text_field :cook, required: true, maxlength: 60, placeholder: "Your name", autofocus: meal.cook.blank? %><% end %>
-  <%= f.label :dish do %>What you're making<%= f.text_field :dish, maxlength: 120, placeholder: "e.g. Taco bar", autofocus: meal.cook.present? %><% end %>
-  <%= f.label :ingredients_text do %>Ingredients to buy<%= f.text_area :ingredients_text, rows: 4, placeholder: "One per line or comma separated" %><% end %>
-  <%= f.label :notes do %>Notes<%= f.text_area :notes, rows: 2, maxlength: 1000, placeholder: "Serving time, oven or grill needs, recipe link" %><% end %>
+  <%= f.label :cook do %>Who's covering it<%= f.text_field :cook, required: true, maxlength: 60, placeholder: "Your name", autofocus: meal.cook.blank? %><% end %>
+  <%= f.label :dish do %>What's the plan<%= f.text_field :dish, maxlength: 120, placeholder: "e.g. Taco bar, bagels from town, ordering pizza", autofocus: meal.cook.present? %><% end %>
+  <p class="hint">Cooking, picking something up and ordering in all count.</p>
+  <%= f.label :ingredients_text do %>Things to buy (optional)<%= f.text_area :ingredients_text, rows: 4, placeholder: "One per line or comma separated. Skip it if you're ordering in." %><% end %>
+  <%= f.label :notes do %>Notes<%= f.text_area :notes, rows: 2, maxlength: 1000, placeholder: "Pickup time, oven or grill needs, recipe link" %><% end %>
   <div class="actions fill">
     <%= f.submit "Save meal", class: "primary" %>
     <%= link_to "Cancel", trip_path(trip, anchor: meal.slot_key), class: "btn" %>

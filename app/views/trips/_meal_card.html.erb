@@ -4,13 +4,13 @@
       <div class="slot"><%= slot.label %></div>
       <span class="pill taken">Covered</span>
     </div>
-    <div class="dish"><%= meal.dish.presence || "Dish to be decided" %></div>
+    <div class="dish"><%= meal.dish.presence || "Plan to be decided" %></div>
     <dl class="kv">
-      <dt>Cook</dt><dd><%= meal.cook %></dd>
+      <dt>Covered by</dt><dd><%= meal.cook %></dd>
       <% if meal.cleanup.present? %><dt>Cleanup</dt><dd><%= meal.cleanup %></dd><% end %>
     </dl>
     <% if meal.shopping_items.any? %>
-      <ul class="chips" aria-label="Ingredients to buy"><% meal.shopping_items.each do |i| %><li><%= i.name %></li><% end %></ul>
+      <ul class="chips" aria-label="Things to buy"><% meal.shopping_items.each do |i| %><li><%= i.name %></li><% end %></ul>
     <% end %>
     <% if meal.notes.present? %><p class="note"><%= meal.notes %></p><% end %>
     <div class="actions">
@@ -27,7 +27,7 @@
       <span class="pill free">Open</span>
     </div>
     <div class="actions">
-      <%= link_to "I'll make this", new_trip_meal_path(trip, date: slot.date.iso8601, kind: slot.kind), class: "btn primary" %>
+      <%= link_to "I'll cover this", new_trip_meal_path(trip, date: slot.date.iso8601, kind: slot.kind), class: "btn primary" %>
     </div>
   </article>
 <% end %>
