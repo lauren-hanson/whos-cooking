@@ -2,6 +2,14 @@ module TripsHelper
   def day_name(date) = date.strftime("%A")
   def short_date(date) = date.strftime("%b %-d")
 
+  # "Thursday, Dec 3 – Sunday, Dec 6 · 7 of 8 meals still open"
+  def trip_preview_description(trip)
+    total = trip.slots.size
+    open = total - trip.covered_count
+    status = open.zero? ? "All #{total} meals are covered" : "#{open} of #{total} meals still open"
+    "#{trip_date_range(trip)} · #{status}. Tap to pick one."
+  end
+
   # The day the trip view opens on: today during the trip, otherwise the first
   # day that still has an open meal, otherwise the first day.
   def default_day(trip)

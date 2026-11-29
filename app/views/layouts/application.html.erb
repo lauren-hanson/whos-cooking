@@ -3,7 +3,6 @@
   <head>
     <title><%= content_for?(:title) ? "#{yield(:title)} · Who's Cooking" : "Who's Cooking" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-    <meta name="description" content="Plan the meals for a group trip. Everyone picks a meal, says what they're making, and the shopping list builds itself.">
     <meta name="theme-color" content="#3D5A3A">
     <meta name="color-scheme" content="only light">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,6 +10,7 @@
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+    <%= content_for?(:link_preview) ? yield(:link_preview) : link_preview_tags %>
     <%= yield :head %>
 
     <link rel="icon" href="/icon.svg" type="image/svg+xml">

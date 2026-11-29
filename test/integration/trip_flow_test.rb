@@ -18,6 +18,9 @@ class TripFlowTest < ActionDispatch::IntegrationTest
     assert_redirected_to trip_path(trip)
     follow_redirect!
     assert_select ".tally b", "0 of 8"
+    assert_select "meta[property='og:title'][content=?]", "Lake weekend · Pick a meal"
+    assert_select "meta[property='og:description'][content*=?]", "8 of 8 meals still open"
+    assert_select "meta[property='og:image'][content$=?]", "/og-image.png"
     assert_select "nav.tabbar a", 3
     assert_select ".meal.open", 8
 
