@@ -94,15 +94,27 @@ class TripFlowTest < ActionDispatch::IntegrationTest
     assert meal.shopping_items.first.reload.done
 
     post trip_staples_path(trip), params: { staple: { item: "Coffee", who: "" } }
+    follow_redirect!
+    assert_select "#flash p", /Coffee added/
     staple = trip.staples.sole
     patch trip_staple_path(trip, staple), params: { claim: 1 }
     assert_equal "Lee", staple.reload.who
+    follow_redirect!
+    assert_select ".staple .who", "You're bringing it"
+    assert_select ".staple button", "I can't bring it"
+
+    patch trip_staple_path(trip, staple), params: { unclaim: 1 }
+    assert_nil staple.reload.who
+    patch trip_staple_path(trip, staple), params: { claim: 1 }
 
     patch trip_notes_path(trip), params: { trip: { notes: "Sam: no nuts" } }
     assert_equal "Sam: no nuts", trip.reload.notes
 
     get trip_shopping_list_path(trip)
     assert_select "pre", /Coffee \(Lee\)/
+
+    delete trip_staple_path(trip, staple)
+    assert_empty trip.staples.reload
   end
 
   test "another trip's items can't be changed" do

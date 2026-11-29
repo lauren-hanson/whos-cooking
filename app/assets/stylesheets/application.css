@@ -162,7 +162,12 @@ legend { font-size: var(--fs-sm); font-weight: 500; color: var(--muted); padding
 .check { display: flex; gap: 12px; align-items: center; min-height: var(--tap); font-size: var(--fs-md); color: var(--fg); font-weight: 400; cursor: pointer; }
 .check input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--forest); }
 .check.done span { text-decoration: line-through; color: var(--muted); }
-.staple { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding-block: 2px; border-bottom: 1px solid var(--line); }
+.staple { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding-block: 8px; border-bottom: 1px solid var(--line); }
+.staple-main { flex: 1 1 10rem; display: grid; min-width: 0; }
+.staple-item { font-weight: 600; overflow-wrap: anywhere; }
+.staple-item.done { text-decoration: line-through; color: var(--muted); }
+.staple-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
+.check.packed { font-size: var(--fs-sm); font-weight: 600; padding-right: 6px; }
 .staple:last-child { border-bottom: 0; }
 .who { font-size: var(--fs-sm); color: var(--muted); }
 /* Add-a-staple form: item on its own row on phones, then who + Add. Placed by class, not order. */

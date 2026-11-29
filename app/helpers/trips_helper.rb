@@ -31,7 +31,7 @@ module TripsHelper
     end
     staples = trip.staples.reject(&:done)
     if staples.any?
-      lines << "" << "Staples"
+      lines << "" << "Group supplies"
       staples.each { |s| lines << "- #{s.item}#{" (#{s.who})" if s.who.present?}" }
     end
     lines.size > 1 ? lines.join("\n") : "Nothing on the list yet."
