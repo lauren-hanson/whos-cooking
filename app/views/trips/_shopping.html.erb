@@ -1,0 +1,26 @@
+<div class="panel-head">
+  <div>
+    <h2>Shopping list</h2>
+    <p class="hint">Built from what each meal needs. Tick items off at the store.</p>
+  </div>
+  <%= link_to "Copy as text", trip_shopping_list_path(trip), class: "btn", data: { turbo_frame: "modal" } %>
+</div>
+<% groups = trip.slots.filter_map { |s| m = trip.meals_by_slot[s.key]; [ s, m ] if m&.shopping_items&.any? } %>
+<% if groups.empty? %>
+  <p class="empty">Nothing yet. Things to buy show up here when someone adds them to a meal.</p>
+<% end %>
+<% groups.each do |slot, meal| %>
+  <div class="shop-group">
+    <% left = meal.shopping_items.count { !it.done } %>
+    <h3><span><%= slot_title(slot) %> · <%= meal.cook %></span><span><%= left.zero? ? "all set" : "#{left} to buy" %></span></h3>
+    <% meal.shopping_items.each do |item| %>
+      <%= form_with url: trip_shopping_item_path(trip, item), method: :patch, data: { controller: "autosubmit" } do %>
+        <label class="check<%= " done" if item.done %>">
+          <input type="hidden" name="done" value="0">
+          <input type="checkbox" name="done" value="1" <%= "checked" if item.done %> data-action="autosubmit#submit" id="shop-<%= item.id %>">
+          <span><%= item.name %></span>
+        </label>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

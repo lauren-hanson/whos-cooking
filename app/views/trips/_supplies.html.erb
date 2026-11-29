@@ -1,0 +1,45 @@
+  <div>
+    <h2>Group supplies</h2>
+    <p class="hint">Coffee, ice, paper towels: things everyone uses. Say you'll bring one so nothing gets bought twice.</p>
+  </div>
+  <% if trip.staples.empty? %>
+    <p class="empty">Nothing yet. Add coffee, ice, snacks, paper plates and the like.</p>
+  <% end %>
+  <div>
+    <% trip.staples.each do |staple| %>
+      <% mine = staple.who.present? && my_name.present? && staple.who.casecmp?(my_name) %>
+      <div class="staple" id="supply-<%= staple.id %>">
+        <div class="staple-main">
+          <span class="staple-item<%= " done" if staple.done %>"><%= staple.item %></span>
+          <span class="who"><%= staple.who.present? ? "#{mine ? "You're" : "#{staple.who} is"} bringing it" : "Nobody yet" %></span>
+        </div>
+        <div class="staple-actions">
+          <% if staple.who.present? %>
+            <%= form_with url: trip_staple_path(trip, staple), method: :patch, data: { controller: "autosubmit" } do %>
+              <label class="check packed">
+                <input type="hidden" name="done" value="0">
+                <input type="checkbox" name="done" value="1" <%= "checked" if staple.done %> data-action="autosubmit#submit" id="staple-<%= staple.id %>">
+                <span>Packed</span>
+              </label>
+            <% end %>
+            <% if mine %>
+              <%= button_to "I can't bring it", trip_staple_path(trip, staple), method: :patch, params: { unclaim: 1 }, class: "ghost", form_class: "button_to" %>
+            <% end %>
+          <% elsif my_name.present? %>
+            <%= button_to "I'll bring it", trip_staple_path(trip, staple), method: :patch, params: { claim: 1 }, form_class: "button_to" %>
+          <% else %>
+            <%= link_to "I'll bring it", trip_who_path(trip, for: "supply", staple_id: staple.id), class: "btn", data: { turbo_frame: "modal" } %>
+          <% end %>
+          <%= button_to "Delete", trip_staple_path(trip, staple), method: :delete, class: "ghost danger", form_class: "button_to",
+                aria: { label: "Delete #{staple.item}" },
+                form: { data: { turbo_confirm: "Delete \u201c#{staple.item}\u201d from the list for everyone?" } } %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+  <%= form_with model: Staple.new, url: trip_staples_path(trip), class: "inline", id: "new-staple-form",
+        data: { turbo_permanent: true, controller: "reset", action: "turbo:submit-end->reset#reset" } do |f| %>
+    <%= f.text_field :item, class: "f-item", required: true, maxlength: 80, placeholder: "Item (coffee, ice, paper towels)", aria: { label: "Supply to add" } %>
+    <%= f.text_field :who, class: "f-who", value: my_name, maxlength: 60, placeholder: "Who's bringing it", aria: { label: "Who's bringing it" } %>
+    <%= f.submit "Add", class: "primary f-add" %>
+  <% end %>

@@ -25,136 +25,28 @@
   </div>
 </div>
 
-<div data-controller="days" data-days-default-value="<%= default_day(@trip).iso8601 %>" data-days-key-value="<%= @trip.token %>">
-  <%# Phones: a week strip to pick a day, with one dot per meal. Hidden on larger screens. %>
-  <nav class="daystrip" id="days" role="tablist" aria-label="Trip days" data-action="keydown->days#key">
-    <% @trip.days.each do |date, day_slots| %>
-      <% covered = day_slots.count { @trip.meals_by_slot.key?(it.key) } %>
-      <button type="button" class="day-tab" role="tab" id="tab-<%= date.iso8601 %>" aria-controls="day-<%= date.iso8601 %>"
-              aria-selected="false" tabindex="-1" data-days-target="tab" data-date="<%= date.iso8601 %>" data-action="days#select"
-              aria-label="<%= day_name(date) %>, <%= short_date(date) %>: <%= covered %> of <%= day_slots.size %> meals covered">
-        <span class="dow"><%= date.strftime("%a") %></span>
-        <span class="num"><%= date.day %></span>
-        <span class="dots" aria-hidden="true">
-          <% day_slots.each do |slot| %><i class="dot<%= " on" if @trip.meals_by_slot.key?(slot.key) %>"></i><% end %>
-        </span>
-      </button>
-    <% end %>
-  </nav>
-
-  <section class="days" aria-label="Meals by day">
-    <% @trip.days.each do |date, day_slots| %>
-      <div class="day" id="day-<%= date.iso8601 %>" role="tabpanel" aria-labelledby="tab-<%= date.iso8601 %>"
-           data-days-target="panel" data-date="<%= date.iso8601 %>">
-        <h2><%= day_name(date) %> <span><%= short_date(date) %></span></h2>
-        <% day_slots.each do |slot| %>
-          <%= render "meal_card", trip: @trip, slot: slot, meal: @trip.meals_by_slot[slot.key] %>
-        <% end %>
-      </div>
-    <% end %>
+<%# Phones: the tab bar switches between Meals, Shopping and Supplies views.
+    Larger screens show everything on one page. %>
+<div data-controller="views">
+  <section class="view" data-view="meals" data-views-target="view" aria-label="Meals">
+    <%= render "house_notes", trip: @trip %>
+    <%= render "days", trip: @trip %>
   </section>
+
+  <div class="lower">
+    <section class="view panel" id="shopping" data-view="shopping" data-views-target="view" aria-label="Shopping list">
+      <%= render "shopping", trip: @trip %>
+    </section>
+    <section class="view panel" id="supplies" data-view="supplies" data-views-target="view" aria-label="Group supplies">
+      <%= render "supplies", trip: @trip %>
+    </section>
+  </div>
+
+  <nav class="tabbar" aria-label="Trip sections" data-controller="copy"
+       data-copy-text-value="<%= trip_url(@trip) %>" data-copy-title-value="Sign up for a meal: <%= @trip.name %>">
+    <a href="#meals" data-views-target="tab" data-view="meals" data-action="views#go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M9 4c-1 1.5 1 2.5 0 4M15 4c-1 1.5 1 2.5 0 4"/></svg>Meals</a>
+    <a href="#shopping" data-views-target="tab" data-view="shopping" data-action="views#go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Shopping</a>
+    <a href="#supplies" data-views-target="tab" data-view="supplies" data-action="views#go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/><path d="M4 4h16v3H4zM10 11h4"/></svg>Supplies</a>
+    <button type="button" class="share-tab" data-action="copy#shareOrCopy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg><span data-copy-target="button">Share</span></button>
+  </nav>
 </div>
-
-<section class="lower">
-  <div class="panel" id="shopping">
-    <div class="panel-head">
-      <div>
-        <h2>Shopping list</h2>
-        <p class="hint">Built from what each meal needs. Tick items off at the store.</p>
-      </div>
-      <%= link_to "Text-friendly list", trip_shopping_list_path(@trip), class: "btn", data: { turbo_frame: "modal" } %>
-    </div>
-    <% groups = slots.filter_map { |s| m = @trip.meals_by_slot[s.key]; [s, m] if m&.shopping_items&.any? } %>
-    <% if groups.empty? %>
-      <p class="empty">Nothing yet. Ingredients show up here when someone adds them to a meal.</p>
-    <% end %>
-    <% groups.each do |slot, meal| %>
-      <div class="shop-group">
-        <% left = meal.shopping_items.count { !it.done } %>
-        <h3><span><%= slot_title(slot) %> · <%= meal.cook %></span><span><%= left.zero? ? "all set" : "#{left} to buy" %></span></h3>
-        <% meal.shopping_items.each do |item| %>
-          <%= form_with url: trip_shopping_item_path(@trip, item), method: :patch, data: { controller: "autosubmit" } do %>
-            <label class="check<%= " done" if item.done %>">
-              <input type="hidden" name="done" value="0">
-              <input type="checkbox" name="done" value="1" <%= "checked" if item.done %> data-action="autosubmit#submit" id="shop-<%= item.id %>">
-              <span><%= item.name %></span>
-            </label>
-          <% end %>
-        <% end %>
-      </div>
-    <% end %>
-  </div>
-
-  <div class="side">
-    <div class="panel" id="notes">
-      <div class="panel-head">
-        <div>
-          <h2>Allergies &amp; house notes</h2>
-          <p class="hint">Diets, allergies, headcount, what the kitchen has. Check this before you plan.</p>
-        </div>
-        <%= link_to "Edit", trip_notes_path(@trip), class: "btn", data: { turbo_frame: "modal" } %>
-      </div>
-      <% if @trip.notes.present? %>
-        <p class="note" style="color:var(--fg)"><%= @trip.notes %></p>
-      <% else %>
-        <p class="empty">No notes yet. Add allergies, diets and headcount so cooks can plan.</p>
-      <% end %>
-    </div>
-
-    <div class="panel" id="staples">
-      <div>
-        <h2>Group supplies</h2>
-        <p class="hint">Coffee, ice, paper towels: things everyone uses. Say you'll bring one so nothing gets bought twice.</p>
-      </div>
-      <% if @trip.staples.empty? %>
-        <p class="empty">Nothing yet. Add coffee, ice, snacks, paper plates and the like.</p>
-      <% end %>
-      <div>
-        <% @trip.staples.each do |staple| %>
-          <% mine = staple.who.present? && my_name.present? && staple.who.casecmp?(my_name) %>
-          <div class="staple" id="supply-<%= staple.id %>">
-            <div class="staple-main">
-              <span class="staple-item<%= " done" if staple.done %>"><%= staple.item %></span>
-              <span class="who"><%= staple.who.present? ? "#{mine ? "You're" : "#{staple.who} is"} bringing it" : "Nobody yet" %></span>
-            </div>
-            <div class="staple-actions">
-              <% if staple.who.present? %>
-                <%= form_with url: trip_staple_path(@trip, staple), method: :patch, data: { controller: "autosubmit" } do %>
-                  <label class="check packed">
-                    <input type="hidden" name="done" value="0">
-                    <input type="checkbox" name="done" value="1" <%= "checked" if staple.done %> data-action="autosubmit#submit" id="staple-<%= staple.id %>">
-                    <span>Packed</span>
-                  </label>
-                <% end %>
-                <% if mine %>
-                  <%= button_to "I can't bring it", trip_staple_path(@trip, staple), method: :patch, params: { unclaim: 1 }, class: "ghost", form_class: "button_to" %>
-                <% end %>
-              <% elsif my_name.present? %>
-                <%= button_to "I'll bring it", trip_staple_path(@trip, staple), method: :patch, params: { claim: 1 }, form_class: "button_to" %>
-              <% else %>
-                <%= link_to "I'll bring it", trip_who_path(@trip, for: "supply", staple_id: staple.id), class: "btn", data: { turbo_frame: "modal" } %>
-              <% end %>
-              <%= button_to "Delete", trip_staple_path(@trip, staple), method: :delete, class: "ghost danger", form_class: "button_to",
-                    aria: { label: "Delete #{staple.item}" },
-                    form: { data: { turbo_confirm: "Delete \u201c#{staple.item}\u201d from the list for everyone?" } } %>
-            </div>
-          </div>
-        <% end %>
-      </div>
-      <%= form_with model: Staple.new, url: trip_staples_path(@trip), class: "inline", id: "new-staple-form",
-            data: { turbo_permanent: true, controller: "reset", action: "turbo:submit-end->reset#reset" } do |f| %>
-        <%= f.text_field :item, class: "f-item", required: true, maxlength: 80, placeholder: "Item (coffee, ice, paper towels)", aria: { label: "Supply to add" } %>
-        <%= f.text_field :who, class: "f-who", value: my_name, maxlength: 60, placeholder: "Who's bringing it", aria: { label: "Who's bringing it" } %>
-        <%= f.submit "Add", class: "primary f-add" %>
-      <% end %>
-    </div>
-  </div>
-</section>
-
-<nav class="tabbar" aria-label="Trip sections" data-controller="copy"
-     data-copy-text-value="<%= trip_url(@trip) %>" data-copy-title-value="Sign up for a meal: <%= @trip.name %>">
-  <a href="#days"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M9 4c-1 1.5 1 2.5 0 4M15 4c-1 1.5 1 2.5 0 4"/></svg>Meals</a>
-  <a href="#shopping"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Shopping</a>
-  <a href="#staples"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/><path d="M4 4h16v3H4zM10 11h4"/></svg>Supplies</a>
-  <button type="button" class="share-tab" data-action="copy#shareOrCopy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg><span data-copy-target="button">Share</span></button>
-</nav>

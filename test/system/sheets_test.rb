@@ -43,12 +43,14 @@ class SheetsTest < ApplicationSystemTestCase
     find("dialog.sheet").send_keys(:escape)
     assert_no_selector "dialog.sheet[open]"
 
-    click_on "Text-friendly list"
+    within(".tabbar") { click_on "Shopping" }
+    click_on "Copy as text"
     assert_selector "dialog.sheet[open] pre.plain-list"
     page.driver.browser.action.move_to_location(10, 10).click.perform
     assert_no_selector "dialog.sheet[open]"
 
     assert_current_path trip_path(@trip)
+    within(".tabbar") { click_on "Meals" }
     assert_selector ".meal.open", count: 3
   end
 
@@ -83,6 +85,27 @@ class SheetsTest < ApplicationSystemTestCase
     within(:id, "2026-12-03-dinner") { assert_no_button "I'll clean up" }
   end
 
+  test "the tab bar switches between meals, shopping and supplies on phones" do
+    @trip.staples.create!(item: "Coffee")
+    visit trip_path(@trip)
+    assert_selector ".tabbar a[aria-current=page]", text: "Meals"
+    assert_selector "#notes", text: /allergies & house notes/i
+    assert_no_selector "#supplies", visible: true
+
+    within(".tabbar") { click_on "Supplies" }
+    assert_selector "#supplies", visible: true, text: "Coffee"
+    assert_no_selector ".daystrip", visible: true
+    assert_selector ".tabbar a[aria-current=page]", text: "Supplies"
+
+    within(:id, "supplies") { click_on "I'll bring it" }
+    within("dialog.sheet[open]") { fill_in "Your name", with: "Joe"; click_on "I'll bring it" }
+    assert_selector ".toast", text: "You're bringing coffee. Thanks, Joe!"
+    assert_selector "#supplies", visible: true, text: "You're bringing it"
+
+    within(".tabbar") { click_on "Shopping" }
+    assert_selector "#shopping", visible: true, text: "Shopping list"
+  end
+
   private
     def pick_day(dow)
       find(".day-tab", text: /#{dow}/i).click
@@ -91,7 +114,7 @@ class SheetsTest < ApplicationSystemTestCase
 
   test "editing notes in a sheet" do
     visit trip_path(@trip)
-    within("#notes") { click_on "Edit" }
+    find("#notes").click
     within("dialog.sheet") do
       fill_in "Notes for everyone planning a meal", with: "Sam: no nuts"
       click_on "Save notes"

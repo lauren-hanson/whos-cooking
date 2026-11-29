@@ -1,0 +1,10 @@
+<%# Allergies & house notes: a banner at the top of Meals, where people plan. %>
+<%= link_to trip_notes_path(trip), id: "notes", class: "house-notes", data: { turbo_frame: "modal" } do %>
+  <span class="house-notes-label">Allergies &amp; house notes</span>
+  <% if trip.notes.present? %>
+    <span class="house-notes-text"><%= trip.notes.truncate(160) %></span>
+  <% else %>
+    <span class="house-notes-text empty">Add diets, allergies and headcount so everyone can plan.</span>
+  <% end %>
+  <span class="house-notes-edit">Edit</span>
+<% end %>

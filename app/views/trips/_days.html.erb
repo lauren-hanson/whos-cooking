@@ -1,0 +1,29 @@
+<div data-controller="days" data-days-default-value="<%= default_day(trip).iso8601 %>" data-days-key-value="<%= trip.token %>">
+  <%# Phones: a week strip to pick a day, with one dot per meal. Hidden on larger screens. %>
+  <nav class="daystrip" id="days" role="tablist" aria-label="Trip days" data-action="keydown->days#key">
+    <% trip.days.each do |date, day_slots| %>
+      <% covered = day_slots.count { trip.meals_by_slot.key?(it.key) } %>
+      <button type="button" class="day-tab" role="tab" id="tab-<%= date.iso8601 %>" aria-controls="day-<%= date.iso8601 %>"
+              aria-selected="false" tabindex="-1" data-days-target="tab" data-date="<%= date.iso8601 %>" data-action="days#select"
+              aria-label="<%= day_name(date) %>, <%= short_date(date) %>: <%= covered %> of <%= day_slots.size %> meals covered">
+        <span class="dow"><%= date.strftime("%a") %></span>
+        <span class="num"><%= date.day %></span>
+        <span class="dots" aria-hidden="true">
+          <% day_slots.each do |slot| %><i class="dot<%= " on" if trip.meals_by_slot.key?(slot.key) %>"></i><% end %>
+        </span>
+      </button>
+    <% end %>
+  </nav>
+
+  <section class="days" aria-label="Meals by day">
+    <% trip.days.each do |date, day_slots| %>
+      <div class="day" id="day-<%= date.iso8601 %>" role="tabpanel" aria-labelledby="tab-<%= date.iso8601 %>"
+           data-days-target="panel" data-date="<%= date.iso8601 %>">
+        <h2><%= day_name(date) %> <span><%= short_date(date) %></span></h2>
+        <% day_slots.each do |slot| %>
+          <%= render "meal_card", trip: trip, slot: slot, meal: trip.meals_by_slot[slot.key] %>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+</div>

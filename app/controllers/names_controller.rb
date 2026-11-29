@@ -18,7 +18,7 @@ class NamesController < ApplicationController
       @action_label = "I'll bring it"
       @url = trip_staple_path(@trip, staple, claim: 1)
       @method = :patch
-      @back = trip_path(@trip, anchor: "staples")
+      @back = trip_path(@trip, anchor: "supplies")
     else
       redirect_to trip_path(@trip)
     end

@@ -7,9 +7,9 @@ class StaplesController < ApplicationController
     if staple.save
       remember_name(staple.who) if my_name.blank? && staple.who.present?
       notice = staple.who.present? ? "#{staple.item} added. #{staple.who} is bringing it." : "#{staple.item} added. Tap \u201cI'll bring it\u201d if it's you."
-      redirect_to trip_path(@trip, anchor: "staples"), notice: notice
+      redirect_to trip_path(@trip, anchor: "supplies"), notice: notice
     else
-      redirect_to trip_path(@trip, anchor: "staples"), alert: "#{staple.errors.full_messages.to_sentence}."
+      redirect_to trip_path(@trip, anchor: "supplies"), alert: "#{staple.errors.full_messages.to_sentence}."
     end
   end
 
@@ -29,12 +29,12 @@ class StaplesController < ApplicationController
     else
       @staple.update!(done: params[:done] == "1")
     end
-    redirect_to trip_path(@trip, anchor: "staples")
+    redirect_to trip_path(@trip, anchor: "supplies")
   end
 
   def destroy
     @staple.destroy
-    redirect_to trip_path(@trip, anchor: "staples"), notice: "#{@staple.item} removed from the list."
+    redirect_to trip_path(@trip, anchor: "supplies"), notice: "#{@staple.item} removed from the list."
   end
 
   private

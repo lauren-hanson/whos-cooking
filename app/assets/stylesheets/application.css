@@ -156,7 +156,7 @@ legend { font-size: var(--fs-sm); font-weight: 500; color: var(--muted); padding
 .lower { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
 .side { display: grid; gap: 20px; min-width: 0; }
 .panel-head { display: flex; justify-content: space-between; gap: 12px; align-items: start; flex-wrap: wrap; }
-#shopping, #staples, #notes { scroll-margin-top: 16px; }
+#shopping, #supplies, #notes { scroll-margin-top: 16px; }
 .shop-group { display: grid; gap: 0; }
 .shop-group h3 { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
 .check { display: flex; gap: 12px; align-items: center; min-height: var(--tap); font-size: var(--fs-md); color: var(--fg); font-weight: 400; cursor: pointer; }
@@ -191,11 +191,12 @@ legend { font-size: var(--fs-sm); font-weight: 500; color: var(--muted); padding
   background: none; border: 0; border-radius: 10px; padding: 4px; cursor: pointer;
 }
 .tabbar svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.tabbar .share-tab { color: var(--forest); }
+.tabbar a[aria-current="page"] { color: var(--forest); }
+.tabbar a[aria-current="page"] svg { stroke-width: 2.4; }
 
 @media (max-width: 719.98px) {
   html { scroll-padding-top: 7.5rem; scroll-padding-bottom: calc(var(--tabbar-h) + 16px); }
-  .meal, #shopping, #staples, #notes { scroll-margin-top: 7.5rem; }
+  .meal, #shopping, #supplies, #notes { scroll-margin-top: 7.5rem; }
 }
 
 /* ---------- Larger phones / small tablets ---------- */
@@ -301,6 +302,23 @@ body.has-tabbar .toasts { bottom: calc(var(--tabbar-h) + 12px + env(safe-area-in
   dialog.sheet, dialog.sheet::backdrop, .toast { animation: none; }
   .toast { transition: none; }
 }
+
+/* ---------- Views (phones): one of Meals / Shopping / Supplies at a time ---------- */
+.view { display: grid; gap: 16px; min-width: 0; align-content: start; }
+@media (max-width: 719.98px) {
+  .js-views .view:not(.is-active), .js-views .lower:not(:has(.view.is-active)) { display: none; }
+}
+
+/* Allergies & house notes banner, top of Meals */
+.house-notes {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center;
+  padding: 12px 14px; border-radius: 12px; border: 1px solid var(--amber); background: var(--amber-soft);
+  color: var(--fg); text-decoration: none; min-height: var(--tap);
+}
+.house-notes-label { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--amber); }
+.house-notes-text { grid-column: 1; font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.house-notes-text.empty { color: var(--muted); }
+.house-notes-edit { grid-column: 2; grid-row: 1 / span 2; font-weight: 600; color: var(--forest); }
 
 /* ---------- Week strip (phones): pick a day, see its meals ---------- */
 .daystrip {
