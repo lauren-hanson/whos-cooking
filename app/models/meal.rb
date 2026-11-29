@@ -25,6 +25,23 @@ class Meal < ApplicationRecord
 
   after_save :sync_ingredients, if: -> { !@ingredients_text.nil? }
 
+  # Everything needed to undo "Give up this meal".
+  def undo_snapshot
+    { "trip_id" => trip_id, "date" => date.iso8601, "kind" => kind, "cook" => cook, "dish" => dish,
+      "cleanup" => cleanup, "notes" => notes, "items" => shopping_items.map { [ it.name, it.done ] } }
+  end
+
+  def self.from_undo_snapshot(trip, snapshot)
+    trip.meals.new(date: Date.iso8601(snapshot["date"]), kind: snapshot["kind"], cook: snapshot["cook"],
+                   dish: snapshot["dish"], cleanup: snapshot["cleanup"], notes: snapshot["notes"])
+  end
+
+  def restore_shopping_items(items)
+    Array(items).first(60).each_with_index do |(name, done), i|
+      shopping_items.create!(name: name.to_s.first(80), done: done == true, position: i)
+    end
+  end
+
   private
     def sync_ingredients
       names = @ingredients_text.to_s.split(/\n|,/).map(&:strip).reject(&:blank?).uniq(&:downcase).first(60)

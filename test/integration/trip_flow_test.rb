@@ -82,6 +82,30 @@ class TripFlowTest < ActionDispatch::IntegrationTest
     assert_equal "Joe", cookies[:wc_name]
   end
 
+  test "giving up a meal can be undone, ticks included" do
+    trip = create_trip
+    meal = trip.meals.create!(date: Date.new(2026, 12, 3), kind: "dinner", cook: "Kim", dish: "Tacos", ingredients_text: "beans, cheese")
+    meal.shopping_items.find_by(name: "beans").update!(done: true)
+
+    delete trip_meal_path(trip, meal)
+    follow_redirect!
+    assert_empty trip.meals.reload
+    token = css_select("#flash p[data-undo-token]").first["data-undo-token"]
+    assert_select "#flash p", /Thursday dinner is open again/
+
+    post restore_trip_meals_path(trip), params: { token: token }
+    restored = trip.meals.reload.sole
+    assert_equal [ "Kim", "Tacos" ], [ restored.cook, restored.dish ]
+    assert_equal({ "beans" => true, "cheese" => false }, restored.shopping_items.to_h { [ it.name, it.done ] })
+
+    post restore_trip_meals_path(trip), params: { token: token }
+    follow_redirect!
+    assert_select "#flash p[data-kind=alert]", /Kim has already covered Thursday dinner/
+    post restore_trip_meals_path(trip), params: { token: "forged" }
+    follow_redirect!
+    assert_select "#flash p[data-kind=alert]", /expired/
+  end
+
   test "unknown trip is a 404" do
     get trip_path(trip_token: "nope")
     assert_response :not_found

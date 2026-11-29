@@ -286,6 +286,7 @@ body.has-tabbar .toasts { bottom: calc(var(--tabbar-h) + 12px + env(safe-area-in
   animation: toast-in .25s ease; transition: opacity .25s, transform .25s;
 }
 .toast span { flex: 1; padding-block: 6px; }
+.toast-undo { flex: none; min-height: var(--tap); padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: #C9E0BE; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .toast-x { flex: none; width: var(--tap); min-height: var(--tap); padding: 0; border: 0; border-radius: 8px; background: transparent; color: inherit; font-size: var(--fs-lg); line-height: 1; }
 .toast.warn { background: var(--amber-soft); color: var(--fg); border: 1px solid var(--amber); }
 .toast.leaving { opacity: 0; transform: translateY(8px); }

@@ -37,8 +37,26 @@ class MealsController < ApplicationController
   end
 
   def destroy
+    token = undo_verifier.generate(@meal.undo_snapshot, expires_in: 10.minutes)
     @meal.destroy
-    redirect_to trip_path(@trip, anchor: @meal.slot_key), notice: "#{@meal.title.capitalize} is open again."
+    flash[:undo] = { "message" => "#{@meal.title.capitalize} is open again.", "url" => restore_trip_meals_path(@trip), "token" => token }
+    redirect_to trip_path(@trip, anchor: @meal.slot_key)
+  end
+
+  # Undo "Give up this meal": put the meal back exactly as it was, if nobody took it meanwhile.
+  def restore
+    snapshot = undo_verifier.verified(params[:token].to_s)
+    return redirect_to(trip_path(@trip), alert: "That undo has expired.") unless snapshot && snapshot["trip_id"] == @trip.id
+
+    meal = Meal.from_undo_snapshot(@trip, snapshot)
+    if (existing = @trip.meals.find_by(date: meal.date, kind: meal.kind))
+      redirect_to trip_path(@trip, anchor: existing.slot_key), alert: "#{existing.cook} has already covered #{existing.title}."
+    elsif meal.save
+      meal.restore_shopping_items(snapshot["items"])
+      redirect_to trip_path(@trip, anchor: meal.slot_key), notice: "#{meal.title.capitalize} is back with #{meal.cook}."
+    else
+      redirect_to trip_path(@trip), alert: "That meal couldn't be restored."
+    end
   end
 
   def cleanup
@@ -49,6 +67,10 @@ class MealsController < ApplicationController
   end
 
   private
+    def undo_verifier
+      Rails.application.message_verifier(:meal_undo)
+    end
+
     def set_meal
       @meal = @trip.meals.find(params[:id])
     end

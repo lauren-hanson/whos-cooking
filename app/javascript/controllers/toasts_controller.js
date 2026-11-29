@@ -20,10 +20,10 @@ export default class extends Controller {
     if (!box || !box.children.length) return
     const items = [...box.children]
     box.replaceChildren()
-    items.forEach(item => this.show(item.textContent, item.dataset.kind))
+    items.forEach(item => this.show(item.textContent, item.dataset.kind, item.dataset))
   }
 
-  show(text, kind) {
+  show(text, kind, data = {}) {
     const alert = kind === "alert"
     const toast = document.createElement("div")
     toast.className = `toast ${alert ? "warn" : "ok"}`
@@ -36,15 +36,40 @@ export default class extends Controller {
     close.setAttribute("aria-label", "Dismiss")
     close.textContent = "×"
     close.addEventListener("click", () => this.dismiss(toast))
-    toast.append(message, close)
+    toast.append(message)
+    if (data.undoUrl) toast.append(this.undoButton(data.undoUrl, data.undoToken, toast))
+    toast.append(close)
     this.element.append(toast)
     while (this.element.children.length > 3) this.element.firstElementChild.remove()
-    if (!alert) this.autohide(toast)
+    if (!alert) this.autohide(toast, data.undoUrl ? 10000 : 5000)
   }
 
-  autohide(toast) {
+  // "Undo" posts the signed snapshot back; Turbo follows the redirect.
+  undoButton(url, token, toast) {
+    const button = document.createElement("button")
+    button.type = "button"
+    button.className = "toast-undo"
+    button.textContent = "Undo"
+    button.addEventListener("click", () => {
+      const form = document.createElement("form")
+      form.method = "post"
+      form.action = url
+      form.hidden = true
+      for (const [name, value] of [["token", token], ["authenticity_token", document.querySelector("meta[name=csrf-token]")?.content]]) {
+        const input = document.createElement("input")
+        input.type = "hidden"; input.name = name; input.value = value || ""
+        form.append(input)
+      }
+      document.body.append(form)
+      this.dismiss(toast)
+      form.requestSubmit()
+    })
+    return button
+  }
+
+  autohide(toast, ms) {
     let timer
-    const start = () => { timer = setTimeout(() => this.dismiss(toast), 5000) }
+    const start = () => { timer = setTimeout(() => this.dismiss(toast), ms) }
     const stop = () => clearTimeout(timer)
     toast.addEventListener("pointerenter", stop)
     toast.addEventListener("pointerleave", start)

@@ -32,15 +32,15 @@ class SheetsTest < ApplicationSystemTestCase
     pick_day "Sat"
 
     within(:id, "2026-12-05-dinner") { click_on "I'll cover this" }
-    find("dialog.sheet .sheet-close").click
+    find("dialog.sheet[open] .sheet-close").click
     assert_no_selector "dialog.sheet[open]"
 
     within(:id, "2026-12-05-dinner") { click_on "I'll cover this" }
-    within("dialog.sheet") { click_on "Cancel" }
+    within("dialog.sheet[open]") { click_on "Cancel" }
     assert_no_selector "dialog.sheet[open]"
 
     within(:id, "2026-12-05-dinner") { click_on "I'll cover this" }
-    find("dialog.sheet").send_keys(:escape)
+    find("dialog.sheet[open]").send_keys(:escape)
     assert_no_selector "dialog.sheet[open]"
 
     within(".tabbar") { click_on "Shopping" }
@@ -104,6 +104,20 @@ class SheetsTest < ApplicationSystemTestCase
 
     within(".tabbar") { click_on "Shopping" }
     assert_selector "#shopping", visible: true, text: "Shopping list"
+  end
+
+  test "give up a meal, then undo it from the toast" do
+    @trip.meals.create!(date: Date.new(2026, 12, 3), kind: "dinner", cook: "Kim", dish: "Taco bar", ingredients_text: "beans")
+    visit trip_path(@trip)
+    pick_day "Thu"
+    within(:id, "2026-12-03-dinner") { click_on "Edit" }
+    accept_confirm(/Give up Thursday dinner\? Kim's plan/) { click_on "Give up this meal" }
+
+    within(:id, "2026-12-03-dinner") { assert_text "I'll cover this" }
+    within(".toast") { click_on "Undo" }
+
+    assert_selector ".toast", text: "Thursday dinner is back with Kim."
+    within(:id, "2026-12-03-dinner") { assert_text "Taco bar" }
   end
 
   private

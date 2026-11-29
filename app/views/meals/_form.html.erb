@@ -26,5 +26,5 @@
 <% end %>
 <% if meal.persisted? %>
   <%= button_to "Give up this meal", trip_meal_path(trip, meal), method: :delete, class: "ghost danger",
-        form_class: "give-up", form: { data: { turbo_confirm: "Reopen this meal so someone else can take it?", turbo_frame: "_top" } } %>
+        form_class: "give-up", form: { data: { turbo_confirm: "Give up #{meal.title}? #{meal.cook_was}'s plan and things to buy will be removed for everyone. You can undo right after.", turbo_frame: "_top" } } %>
 <% end %>

@@ -39,6 +39,7 @@
     <div id="flash" hidden>
       <% if notice %><p data-kind="notice"><%= notice %></p><% end %>
       <% if alert %><p data-kind="alert"><%= alert %></p><% end %>
+      <% if (undo = flash[:undo]) %><p data-kind="notice" data-undo-url="<%= undo["url"] %>" data-undo-token="<%= undo["token"] %>"><%= undo["message"] %></p><% end %>
     </div>
   </body>
 </html>
