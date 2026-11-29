@@ -12,6 +12,9 @@
     <div>
       <h1><%= @trip.name %></h1>
       <p class="dates"><%= trip_date_range(@trip) %></p>
+      <%= link_to trip_settings_path(@trip), class: "edit-trip", data: { turbo_frame: "modal" } do %>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>Edit trip
+      <% end %>
     </div>
     <div class="tally" aria-live="polite">
       <h3>Meals covered</h3>

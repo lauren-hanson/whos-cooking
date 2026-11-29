@@ -1,0 +1,30 @@
+<% content_for :title, "Trip settings · #{@trip.name_was}" %>
+<%= render layout: "shared/sheet", locals: { trip: @trip, back_path: trip_path(@trip) } do %>
+  <%= form_with model: @trip, url: trip_settings_path(@trip), method: :patch, class: "stack", data: { turbo_frame: "_top" } do |f| %>
+    <div class="sheet-head">
+      <h3><%= @trip.name_was %></h3>
+      <h1 id="sheet-title">Edit trip</h1>
+      <p class="hint">Change the name, dates or meals. The link stays the same.</p>
+    </div>
+    <%= render "shared/errors", record: @trip %>
+    <% if @dropped.present? %>
+      <div class="notice warn-box" role="alert">
+        <strong>These covered meals aren't part of the new plan:</strong>
+        <ul class="dropped">
+          <% @dropped.each do |meal| %>
+            <li><%= meal.title.capitalize %> (<%= short_date(meal.date) %>): <%= meal.dish.presence || "plan to be decided" %>, <%= meal.cook %></li>
+          <% end %>
+        </ul>
+        <label class="check">
+          <input type="checkbox" name="confirm_drop" value="1" id="confirm-drop" required>
+          <span>Remove <%= @dropped.size == 1 ? "this meal" : "these #{@dropped.size} meals" %> and save</span>
+        </label>
+      </div>
+    <% end %>
+    <%= render "fields", f: f %>
+    <div class="actions fill">
+      <%= f.submit "Save changes", class: "primary" %>
+      <%= link_to "Cancel", trip_path(@trip), class: "btn", data: { action: "modal#close" } %>
+    </div>
+  <% end %>
+<% end %>

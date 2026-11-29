@@ -7,6 +7,8 @@ Rails.application.routes.draw do
     get "/", to: "trips#show", as: ""
     get "notes", to: "trips#edit", as: :notes
     get "who", to: "names#new", as: :who
+    get "settings", to: "trips#settings", as: :settings
+    patch "settings", to: "trips#update_settings"
     patch "notes", to: "trips#update"
     resources :meals, only: [ :new, :create, :edit, :update, :destroy ] do
       post :cleanup, on: :member

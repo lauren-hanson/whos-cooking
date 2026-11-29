@@ -106,6 +106,26 @@ class TripFlowTest < ActionDispatch::IntegrationTest
     assert_select "#flash p[data-kind=alert]", /expired/
   end
 
+  test "trip settings change dates and ask before dropping covered meals" do
+    trip = create_trip
+    trip.meals.create!(date: Date.new(2026, 12, 3), kind: "dinner", cook: "Kim", dish: "Tacos")
+    get trip_settings_path(trip), headers: { "Turbo-Frame" => "modal" }
+    assert_select "dialog.sheet h1#sheet-title", "Edit trip"
+
+    patch trip_settings_path(trip), params: { trip: { name: "Lake weekend!", start_date: "2026-12-04", end_date: "2026-12-06",
+                                                    first_meal: "breakfast", last_meal: "breakfast", meal_kinds_list: Trip::KINDS } }
+    assert_response :unprocessable_entity
+    assert_select ".dropped li", /Thursday dinner.*Tacos, Kim/
+    assert_equal Date.new(2026, 12, 3), trip.reload.start_date
+
+    patch trip_settings_path(trip), params: { confirm_drop: "1", trip: { name: "Lake weekend!", start_date: "2026-12-04", end_date: "2026-12-06",
+                                                                       first_meal: "breakfast", last_meal: "breakfast", meal_kinds_list: Trip::KINDS } }
+    follow_redirect!
+    assert_select "#flash p", "Trip updated. 1 meal was removed."
+    assert_equal [ "Lake weekend!", Date.new(2026, 12, 4), 0 ], [ trip.reload.name, trip.start_date, trip.meals.count ]
+    assert_select ".tally b", "0 of 7"
+  end
+
   test "unknown trip is a 404" do
     get trip_path(trip_token: "nope")
     assert_response :not_found

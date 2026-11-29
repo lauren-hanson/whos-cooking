@@ -264,6 +264,12 @@ dialog.sheet::backdrop { background: color-mix(in srgb, #1B1410 45%, transparent
 .sheet-head .dates { margin: 0; }
 .give-up { margin-top: 8px; }
 .sheet-body .give-up { display: block; }
+.edit-trip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); margin-top: 2px;
+  color: var(--forest); font-weight: 600; font-size: var(--fs-sm); text-decoration: none;
+}
+.edit-trip svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dropped { margin: 6px 0 10px; padding-left: 20px; }
 .back-link {
   display: inline-flex; align-items: center; gap: 4px; min-height: var(--tap); width: max-content;
   color: var(--forest); font-weight: 600; text-decoration: none;
