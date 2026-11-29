@@ -1,7 +1,7 @@
 <% taken_by = local_assigns[:taken_by]; theirs = local_assigns[:theirs] %>
 <%= form_with model: meal, url: taken_by ? merge_trip_meal_path(trip, taken_by) : (meal.persisted? ? trip_meal_path(trip, meal) : trip_meals_path(trip)),
       method: (taken_by || !meal.persisted?) ? :post : :patch, class: "stack",
-      data: { turbo_frame: "_top" } do |f| %>
+      data: { turbo_frame: "_top", turbo_action: "replace" } do |f| %>
   <div class="sheet-head">
     <h3><%= trip.name %></h3>
     <h1 id="sheet-title"><%= slot_title(meal).capitalize %></h1>
@@ -41,5 +41,5 @@
 <% end %>
 <% if meal.persisted? && !theirs %>
   <%= button_to "Give up this meal", trip_meal_path(trip, meal), method: :delete, class: "ghost danger",
-        form_class: "give-up", form: { data: { turbo_confirm: "Give up #{meal.title}? #{meal.cook_was}'s plan and things to buy will be removed for everyone. You can undo right after.", turbo_frame: "_top" } } %>
+        form_class: "give-up", form: { data: { turbo_confirm: "Give up #{meal.title}? #{meal.cook_was}'s plan and things to buy will be removed for everyone. You can undo right after.", turbo_frame: "_top", turbo_action: "replace" } } %>
 <% end %>

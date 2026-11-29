@@ -1,6 +1,6 @@
 <% content_for :title, "Your name · #{@trip.name}" %>
 <%= render layout: "shared/sheet", locals: { trip: @trip, back_path: @back } do %>
-  <%= form_with url: @url, method: @method, class: "stack", data: { turbo_frame: "_top" } do %>
+  <%= form_with url: @url, method: @method, class: "stack", data: { turbo_frame: "_top", turbo_action: "replace" } do %>
     <div class="sheet-head">
       <h3><%= @trip.name %></h3>
       <h1 id="sheet-title">What's your name?</h1>

@@ -1,6 +1,6 @@
 <% content_for :title, "Notes · #{@trip.name}" %>
 <%= render layout: "shared/sheet", locals: { trip: @trip, back_path: trip_path(@trip, anchor: "notes") } do %>
-  <%= form_with model: @trip, url: trip_notes_path(@trip), method: :patch, class: "stack", data: { turbo_frame: "_top" } do |f| %>
+  <%= form_with model: @trip, url: trip_notes_path(@trip), method: :patch, class: "stack", data: { turbo_frame: "_top", turbo_action: "replace" } do |f| %>
     <div class="sheet-head">
       <h3><%= @trip.name %></h3>
       <h1 id="sheet-title">Allergies &amp; house notes</h1>

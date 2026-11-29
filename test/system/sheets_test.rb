@@ -140,6 +140,37 @@ class SheetsTest < ApplicationSystemTestCase
     within(:id, "2026-12-05-lunch") { assert_text "Lee: Sandwiches" }
   end
 
+  test "the phone's Back closes a sheet instead of leaving the trip" do
+    visit root_path
+    visit trip_path(@trip)
+    pick_day "Fri"
+    within(:id, "2026-12-04-dinner") { click_on "I'll cover this" }
+    assert_selector "dialog.sheet[open]"
+
+    page.go_back
+    assert_no_selector "dialog.sheet[open]"
+    assert_current_path trip_path(@trip)
+    assert_selector ".day-tab[aria-selected=true]", text: /fri/i
+
+    # Closing with the X removes the sheet's history entry: Back now leaves the trip.
+    within(:id, "2026-12-04-dinner") { click_on "I'll cover this" }
+    find("dialog.sheet[open] .sheet-close").click
+    assert_no_selector "dialog.sheet[open]"
+    page.go_back
+    assert_current_path root_path
+  end
+
+  test "after saving in a sheet, Back leaves the trip instead of showing a stale copy" do
+    visit root_path
+    visit trip_path(@trip)
+    pick_day "Fri"
+    within(:id, "2026-12-04-dinner") { click_on "I'll cover this" }
+    within("dialog.sheet[open]") { fill_in "Who's covering it", with: "Kim"; fill_in "What's the plan", with: "Chili"; click_on "Save meal" }
+    assert_selector ".toast", text: "Friday dinner is yours"
+    page.go_back
+    assert_current_path root_path
+  end
+
   private
     def pick_day(dow)
       find(".day-tab", text: /#{dow}/i).click

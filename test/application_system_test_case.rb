@@ -14,6 +14,9 @@ module ChromeResetWorkaround
 end
 Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeResetWorkaround)
 
+# Sheets slide up and toasts fade; a click mid-animation can miss its target.
+Capybara.disable_animation = true
+
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ]
 end
