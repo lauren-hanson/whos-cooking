@@ -35,15 +35,17 @@
       <div class="actions fill"><%= f.submit "Create trip", class: "primary" %></div>
     <% end %>
 
-    <% if @recent_trips.any? %>
-      <div class="panel">
-        <h3>Your recent trips</h3>
-        <ul class="mytrips">
-          <% @recent_trips.each do |trip| %>
-            <li><%= link_to trip_path(trip) do %><span><%= trip.name %></span><small><%= short_date(trip.start_date) %></small><% end %></li>
-          <% end %>
-        </ul>
-      </div>
-    <% end %>
   </div>
+
+  <% if @recent_trips.any? %>
+    <%# Returning visitors (often relatives who tapped the logo) see their trips first on phones. %>
+    <section class="panel recent" aria-labelledby="recent-title">
+      <h2 id="recent-title">Your trips</h2>
+      <ul class="mytrips">
+        <% @recent_trips.each do |trip| %>
+          <li><%= link_to trip_path(trip) do %><span><%= trip.name %></span><small><%= short_date(trip.start_date) %></small><% end %></li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
 </div>

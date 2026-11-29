@@ -32,7 +32,7 @@ class TripFlowTest < ActionDispatch::IntegrationTest
     assert_equal "Kim", cookies[:wc_name]
 
     get root_path
-    assert_select ".mytrips a", /Lake weekend/
+    assert_select ".recent .mytrips a", /Lake weekend/
   end
 
   test "second person claiming the same meal is told who has it" do

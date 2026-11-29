@@ -94,6 +94,8 @@ input[type=date]::-webkit-date-and-time-value { text-align: left; margin: 0; }
 
 /* Home: intro, then the form, then the steps (that order on a phone). */
 .home { display: grid; gap: 24px; grid-template-areas: "intro" "side" "steps"; }
+.home:has(.recent) { grid-template-areas: "intro" "recent" "side" "steps"; }
+.home .recent { grid-area: recent; }
 .home .intro { grid-area: intro; }
 .home .side { grid-area: side; }
 .home .steps { grid-area: steps; }
@@ -223,6 +225,7 @@ legend { font-size: var(--fs-sm); font-weight: 500; color: var(--muted); padding
 /* ---------- Desktop ---------- */
 @media (min-width: 960px) {
   .home { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-areas: "intro side" "steps side"; column-gap: 40px; align-items: start; }
+  .home:has(.recent) { grid-template-areas: "intro side" "recent side" "steps side"; }
   .lower { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
 }
 
