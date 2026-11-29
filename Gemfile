@@ -58,4 +58,4 @@ group :test do
 end
 
 # json 3.x drops an option Rails 8.0 still passes (ArgumentError: unknown keyword: quirks_mode)
-gem "json", "~> 2.10"
+gem "json", "~> 3.2"
