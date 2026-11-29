@@ -27,8 +27,4 @@ module TripsHelper
     end
     lines.size > 1 ? lines.join("\n") : "Nothing on the list yet."
   end
-
-  def safe_recipe_url(meal)
-    meal.recipe_url if meal.recipe_url.to_s.match?(%r{\Ahttps?://\S+\z})
-  end
 end

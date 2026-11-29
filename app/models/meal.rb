@@ -5,10 +5,8 @@ class Meal < ApplicationRecord
   validates :kind, inclusion: { in: Trip::KINDS }
   validates :date, presence: true, uniqueness: { scope: [ :trip_id, :kind ], message: "already has a cook" }
   validates :cook, presence: true, length: { maximum: 60 }
-  validates :dish, :helpers, :cleanup, length: { maximum: 120 }
+  validates :dish, :cleanup, length: { maximum: 120 }
   validates :notes, length: { maximum: 1000 }
-  validates :headcount, numericality: { only_integer: true, in: 1..200 }, allow_nil: true
-  validates :recipe_url, format: { with: %r{\Ahttps?://\S+\z}, message: "must start with https://" }, allow_blank: true
   validate :slot_belongs_to_trip
 
   def slot_key = "#{date.iso8601}-#{kind}"

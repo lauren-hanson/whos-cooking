@@ -7,8 +7,6 @@
     <div class="dish"><%= meal.dish.presence || "Dish to be decided" %></div>
     <dl class="kv">
       <dt>Cook</dt><dd><%= meal.cook %></dd>
-      <% if meal.headcount %><dt>Serves</dt><dd><%= pluralize(meal.headcount, "person", plural: "people") %></dd><% end %>
-      <% if meal.helpers.present? %><dt>Helpers</dt><dd><%= meal.helpers %></dd><% end %>
       <% if meal.cleanup.present? %><dt>Cleanup</dt><dd><%= meal.cleanup %></dd><% end %>
     </dl>
     <% if meal.shopping_items.any? %>
@@ -17,7 +15,6 @@
     <% if meal.notes.present? %><p class="note"><%= meal.notes %></p><% end %>
     <div class="actions">
       <%= link_to "Edit", edit_trip_meal_path(trip, meal), class: "btn" %>
-      <% if (url = safe_recipe_url(meal)) %><%= link_to "Recipe", url, target: "_blank", rel: "noopener noreferrer" %><% end %>
       <% if meal.cleanup.blank? %>
         <%= button_to "I'll clean up", cleanup_trip_meal_path(trip, meal), class: "ghost", form_class: "button_to" %>
       <% end %>

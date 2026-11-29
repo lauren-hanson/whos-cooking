@@ -53,6 +53,6 @@ class MealsController < ApplicationController
     end
 
     def meal_params
-      params.expect(meal: [ :date, :kind, :cook, :dish, :headcount, :helpers, :cleanup, :ingredients_text, :recipe_url, :notes ])
+      params.expect(meal: [ :date, :kind, :cook, :dish, :ingredients_text, :notes ])
     end
 end

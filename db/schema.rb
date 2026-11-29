@@ -10,17 +10,14 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_29_182956) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_191121) do
   create_table "meals", force: :cascade do |t|
     t.integer "trip_id", null: false
     t.date "date", null: false
     t.string "kind", null: false
     t.string "cook", null: false
     t.string "dish"
-    t.integer "headcount"
-    t.string "helpers"
     t.string "cleanup"
-    t.string "recipe_url"
     t.text "notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false

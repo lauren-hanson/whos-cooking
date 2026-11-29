@@ -24,7 +24,7 @@ class TripFlowTest < ActionDispatch::IntegrationTest
     get new_trip_meal_path(trip, date: "2026-12-03", kind: "dinner")
     assert_response :success
     post trip_meals_path(trip), params: { meal: { date: "2026-12-03", kind: "dinner", cook: "Kim", dish: "Taco bar",
-                                                  headcount: 12, ingredients_text: "tortillas, beans" } }
+                                                  ingredients_text: "tortillas, beans" } }
     follow_redirect!
     assert_select ".tally b", "1 of 8"
     assert_select ".dish", "Taco bar"
