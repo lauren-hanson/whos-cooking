@@ -40,6 +40,8 @@ body { background: var(--bg); color: var(--fg); font-family: var(--body); font-s
 }
 body.has-tabbar .wrap { padding-bottom: calc(var(--tabbar-h) + 32px + env(safe-area-inset-bottom)); }
 main { display: grid; gap: 24px; min-width: 0; }
+/* Let wide children (the day row) scroll inside their box instead of widening the page. */
+main > *, .view > * { min-width: 0; }
 h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; }
 h1 { font-size: var(--fs-2xl); font-weight: 700; line-height: 1.08; letter-spacing: -.02em; }
 h2 { font-size: var(--fs-lg); font-weight: 700; letter-spacing: -.01em; }
@@ -133,7 +135,7 @@ legend { font-size: var(--fs-sm); font-weight: 500; color: var(--muted); padding
 
 /* Days and meals */
 .days { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; }
-.day { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.day { display: grid; gap: 12px; align-content: start; min-width: 0; container: day / inline-size; }
 .day > h2 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-bottom: 2px solid var(--forest); padding-bottom: 6px; }
 .day > h2 span { font-family: var(--body); font-size: var(--fs-sm); font-weight: 400; font-style: italic; color: var(--muted); }
 .meal { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 10px; min-width: 0; scroll-margin-top: 16px; box-shadow: 0 1px 0 var(--line), 0 6px 16px -12px color-mix(in srgb, var(--fg) 40%, transparent); }
@@ -145,7 +147,14 @@ legend { font-size: var(--fs-sm); font-weight: 500; color: var(--muted); padding
 .pill { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
 .pill.taken { background: var(--moss-soft); color: var(--moss); }
 .pill.free { background: var(--amber-soft); color: var(--amber); }
-.dish { font-family: var(--display); font-size: var(--fs-lg); font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.dish { font-family: var(--display); font-size: clamp(var(--fs-md), 7cqi, var(--fs-lg)); font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+/* Narrow day columns: stack card actions and let the main button fill the card. */
+@container day (max-width: 15rem) {
+  .meal { padding: 12px; }
+  .meal .actions { flex-direction: column; align-items: stretch; }
+  .meal .actions > *, .meal .actions .button_to button { width: 100%; }
+  .meal-top { flex-wrap: wrap; }
+}
 .kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; font-size: var(--fs-sm); margin: 0; }
 .kv dt { color: var(--muted); }
 .kv dd { margin: 0; overflow-wrap: anywhere; }
@@ -218,7 +227,12 @@ legend { font-size: var(--fs-sm); font-weight: 500; color: var(--muted); padding
   .trip-head { grid-template-columns: minmax(0, 1fr) 240px; align-items: end; gap: 16px 32px; }
   .tally { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .tally b { font-size: var(--fs-xl); }
-  .days { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+  .days {
+    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(10.5rem, 1fr);
+    gap: clamp(10px, 1.5vw, 16px); overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity; padding-bottom: 6px; align-items: start;
+  }
+  .days > .day { scroll-snap-align: start; }
   .panel { padding: 18px; }
 }
 
@@ -340,7 +354,7 @@ body.has-tabbar .toasts { bottom: calc(var(--tabbar-h) + 12px + env(safe-area-in
 }
 .daystrip::-webkit-scrollbar { display: none; }
 .day-tab {
-  flex: 1 0 64px; max-width: 96px; min-height: 78px; scroll-snap-align: start;
+  flex: 1 1 0; min-width: 3.5rem; min-height: 78px; scroll-snap-align: start;
   display: grid; justify-items: center; align-content: center; gap: 2px; padding: 8px 6px;
   border-radius: 14px; border: 1px solid var(--field-line); background: var(--surface); color: var(--fg);
 }
