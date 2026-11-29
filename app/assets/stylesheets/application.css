@@ -223,6 +223,8 @@ legend { font-size: var(--fs-sm); font-weight: 500; color: var(--muted); padding
   body.has-tabbar .wrap { padding-bottom: 64px; }
   h1 { font-size: clamp(2.25rem, 5vw, 3.5rem); }
   .tabbar { display: none; }
+  /* Breathing room between the meal calendar and the shopping/supplies panels. */
+  .trip-body { display: grid; gap: clamp(40px, 5vw, 64px); }
   .share { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .trip-head { grid-template-columns: minmax(0, 1fr) 240px; align-items: end; gap: 16px 32px; }
   .tally { grid-template-columns: minmax(0, 1fr); gap: 6px; }

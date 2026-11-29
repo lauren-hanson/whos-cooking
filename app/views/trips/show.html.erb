@@ -31,7 +31,7 @@
 
 <%# Phones: the tab bar switches between Meals, Shopping and Supplies views.
     Larger screens show everything on one page. %>
-<div data-controller="views">
+<div class="trip-body" data-controller="views">
   <section class="view" data-view="meals" data-views-target="view" aria-label="Meals">
     <%= render "house_notes", trip: @trip %>
     <%= render "days", trip: @trip %>
