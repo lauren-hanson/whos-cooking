@@ -7,7 +7,7 @@
 
 # For a containerized dev environment, see Dev Containers: https://guides.rubyonrails.org/getting_started_with_devcontainer.html
 
-# Production uses patched Ruby 4.0.10 (CVE-2026-132825). Keep .ruby-version on the same series.
+# Patched Ruby 4.0.10 (CVE-2026-132825). Keep in sync with .ruby-version.
 ARG RUBY_VERSION=4.0.10
 FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
 
