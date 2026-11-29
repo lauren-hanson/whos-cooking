@@ -1,0 +1,88 @@
+require "test_helper"
+
+class TripFlowTest < ActionDispatch::IntegrationTest
+  def create_trip
+    post trips_path, params: { trip: { name: "Lake weekend", start_date: "2026-12-03", end_date: "2026-12-06",
+                                       first_meal: "dinner", last_meal: "breakfast", meal_kinds_list: [ "", *Trip::KINDS ] } }
+    Trip.last
+  end
+
+  test "home page renders" do
+    get root_path
+    assert_response :success
+    assert_select "h2", "Start a trip"
+  end
+
+  test "create a trip, claim a meal and see it on the board" do
+    trip = create_trip
+    assert_redirected_to trip_path(trip)
+    follow_redirect!
+    assert_select ".tally b", "0 of 8"
+    assert_select "nav.tabbar a", 3
+    assert_select ".meal.open", 8
+
+    get new_trip_meal_path(trip, date: "2026-12-03", kind: "dinner")
+    assert_response :success
+    post trip_meals_path(trip), params: { meal: { date: "2026-12-03", kind: "dinner", cook: "Kim", dish: "Taco bar",
+                                                  headcount: 12, ingredients_text: "tortillas, beans" } }
+    follow_redirect!
+    assert_select ".tally b", "1 of 8"
+    assert_select ".dish", "Taco bar"
+    assert_select ".shop-group label", 2
+    assert_equal "Kim", cookies[:wc_name]
+
+    get root_path
+    assert_select ".mytrips a", /Lake weekend/
+  end
+
+  test "second person claiming the same meal is told who has it" do
+    trip = create_trip
+    trip.meals.create!(date: Date.new(2026, 12, 3), kind: "dinner", cook: "Kim")
+    post trip_meals_path(trip), params: { meal: { date: "2026-12-03", kind: "dinner", cook: "Lee" } }
+    follow_redirect!
+    assert_select ".notice", /Kim just claimed that meal/
+    assert_equal "Kim", trip.meals.sole.cook
+  end
+
+  test "invalid trip shows errors" do
+    post trips_path, params: { trip: { name: "", start_date: "2026-12-06", end_date: "2026-12-03", meal_kinds_list: [ "" ] } }
+    assert_response :unprocessable_entity
+    assert_select ".errors"
+  end
+
+  test "unknown trip is a 404" do
+    get trip_path(trip_token: "nope")
+    assert_response :not_found
+  end
+
+  test "staples, shopping ticks, cleanup and notes" do
+    trip = create_trip
+    meal = trip.meals.create!(date: Date.new(2026, 12, 3), kind: "dinner", cook: "Kim", ingredients_text: "beans")
+    patch name_path, params: { name: "Lee" }
+    post cleanup_trip_meal_path(trip, meal)
+    assert_equal "Lee", meal.reload.cleanup
+
+    patch trip_shopping_item_path(trip, meal.shopping_items.first), params: { done: "1" }
+    assert meal.shopping_items.first.reload.done
+
+    post trip_staples_path(trip), params: { staple: { item: "Coffee", who: "" } }
+    staple = trip.staples.sole
+    patch trip_staple_path(trip, staple), params: { claim: 1 }
+    assert_equal "Lee", staple.reload.who
+
+    patch trip_notes_path(trip), params: { trip: { notes: "Sam: no nuts" } }
+    assert_equal "Sam: no nuts", trip.reload.notes
+
+    get trip_shopping_list_path(trip)
+    assert_select "pre", /Coffee \(Lee\)/
+  end
+
+  test "another trip's items can't be changed" do
+    a = create_trip
+    b = create_trip
+    item = a.meals.create!(date: Date.new(2026, 12, 3), kind: "dinner", cook: "Kim", ingredients_text: "beans").shopping_items.first
+    patch trip_shopping_item_path(b, item), params: { done: "1" }
+    assert_response :not_found
+    refute item.reload.done
+  end
+end

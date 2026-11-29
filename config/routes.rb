@@ -1,0 +1,20 @@
+Rails.application.routes.draw do
+  root "trips#new"
+
+  resources :trips, only: [ :create ]
+  resource :name, only: [ :update ], controller: "names"
+
+  scope "t/:trip_token", as: :trip do
+    get "/", to: "trips#show", as: ""
+    get "notes", to: "trips#edit", as: :notes
+    patch "notes", to: "trips#update"
+    resources :meals, only: [ :new, :create, :edit, :update, :destroy ] do
+      post :cleanup, on: :member
+    end
+    resources :shopping_items, only: [ :update ]
+    resources :staples, only: [ :create, :update, :destroy ]
+    get "shopping-list", to: "trips#shopping_list", as: :shopping_list
+  end
+
+  get "up" => "rails/health#show", as: :rails_health_check
+end

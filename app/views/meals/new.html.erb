@@ -1,0 +1,2 @@
+<% content_for :title, "#{slot_title(@meal).capitalize} · #{@trip.name}" %>
+<%= render "form", trip: @trip, meal: @meal %>

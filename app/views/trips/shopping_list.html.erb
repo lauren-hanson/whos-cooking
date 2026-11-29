@@ -1,0 +1,14 @@
+<% content_for :title, "Shopping list · #{@trip.name}" %>
+<% text = shopping_list_text(@trip) %>
+<div class="panel stack narrow" data-controller="copy">
+  <div>
+    <h3><%= @trip.name %></h3>
+    <h1 style="font-size:32px">Shopping list</h1>
+    <p class="hint">Items not ticked off yet, ready to paste into a text.</p>
+  </div>
+  <pre class="plain-list" data-copy-target="source"><%= text %></pre>
+  <div class="actions fill">
+    <button type="button" class="primary" data-copy-target="button" data-action="copy#copy">Copy list</button>
+    <%= link_to "Back to the trip", trip_path(@trip, anchor: "shopping"), class: "btn" %>
+  </div>
+</div>

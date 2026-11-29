@@ -1,0 +1,36 @@
+<%= form_with model: meal, url: meal.persisted? ? trip_meal_path(trip, meal) : trip_meals_path(trip), class: "panel stack narrow" do |f| %>
+  <div>
+    <h3><%= trip.name %></h3>
+    <h1 style="font-size:32px"><%= slot_title(meal).capitalize %></h1>
+    <p class="dates"><%= short_date(meal.date) %></p>
+  </div>
+  <%= render "shared/errors", record: meal %>
+  <% if meal.persisted? && my_name.present? && !meal.cook_was.to_s.casecmp?(my_name) %>
+    <p class="warn"><%= meal.cook_was %> has this meal. Check with them before changing it.</p>
+  <% end %>
+  <% if trip.notes.present? %>
+    <div class="notice"><strong>House notes:</strong> <span class="note" style="color:var(--fg)"><%= trip.notes %></span></div>
+  <% end %>
+  <%= f.hidden_field :date %>
+  <%= f.hidden_field :kind %>
+  <%= f.label :cook do %>Who's cooking<%= f.text_field :cook, required: true, maxlength: 60, placeholder: "Your name", autofocus: meal.cook.blank? %><% end %>
+  <div class="row2">
+    <%= f.label :dish do %>What you're making<%= f.text_field :dish, maxlength: 120, placeholder: "e.g. Taco bar", autofocus: meal.cook.present? %><% end %>
+    <%= f.label :headcount do %>Cooking for (people)<%= f.number_field :headcount, min: 1, max: 200, inputmode: "numeric", placeholder: "e.g. 12" %><% end %>
+  </div>
+  <div class="row2">
+    <%= f.label :helpers do %>Helpers<%= f.text_field :helpers, maxlength: 120, placeholder: "Optional" %><% end %>
+    <%= f.label :cleanup do %>Cleanup crew<%= f.text_field :cleanup, maxlength: 120, placeholder: "Who does dishes" %><% end %>
+  </div>
+  <%= f.label :ingredients_text do %>Ingredients to buy<%= f.text_area :ingredients_text, rows: 4, placeholder: "One per line or comma separated" %><% end %>
+  <%= f.label :recipe_url do %>Recipe link<%= f.url_field :recipe_url, maxlength: 500, placeholder: "https://…" %><% end %>
+  <%= f.label :notes do %>Notes<%= f.text_area :notes, rows: 2, maxlength: 1000, placeholder: "Serving time, oven or grill needs" %><% end %>
+  <div class="actions fill">
+    <%= f.submit "Save meal", class: "primary" %>
+    <%= link_to "Cancel", trip_path(trip, anchor: meal.slot_key), class: "btn" %>
+  </div>
+<% end %>
+<% if meal.persisted? %>
+  <%= button_to "Give up this meal", trip_meal_path(trip, meal), method: :delete, class: "ghost danger",
+        form: { data: { turbo_confirm: "Reopen this meal so someone else can take it?" } } %>
+<% end %>

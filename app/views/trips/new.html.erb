@@ -1,0 +1,49 @@
+<div class="home">
+  <section class="intro">
+    <h1>Plan the meals, not the group chat.</h1>
+    <p class="sub">For family weekends, friend trips and reunions. Set the dates, share one link, and everyone signs up for a meal. No accounts or app downloads.</p>
+  </section>
+
+  <ol class="steps" aria-label="How it works">
+      <li><div><b>Set up the trip</b><span>Pick your arrival and departure meals.</span></div></li>
+      <li><div><b>Share the link</b><span>Text it to the group. Anyone with the link can sign up.</span></div></li>
+      <li><div><b>Claim meals</b><span>Each cook adds their dish, helpers, cleanup crew and ingredients.</span></div></li>
+      <li><div><b>Shop once</b><span>The shopping list builds itself, and staples get claimed so nothing is bought twice.</span></div></li>
+  </ol>
+
+  <div class="side">
+    <%= form_with model: @trip, url: trips_path, class: "panel stack" do |f| %>
+      <h2>Start a trip</h2>
+      <%= render "shared/errors", record: @trip %>
+      <%= f.label :name do %>Trip name<%= f.text_field :name, required: true, maxlength: 80, placeholder: "e.g. Lake house weekend" %><% end %>
+      <div class="row2">
+        <%= f.label :start_date do %>Arriving<%= f.date_field :start_date, required: true %><% end %>
+        <%= f.label :first_meal do %>First meal<%= f.select :first_meal, Trip::KINDS.map { [it.capitalize, it] } %><% end %>
+      </div>
+      <div class="row2">
+        <%= f.label :end_date do %>Leaving<%= f.date_field :end_date, required: true %><% end %>
+        <%= f.label :last_meal do %>Last meal<%= f.select :last_meal, Trip::KINDS.map { [it.capitalize, it] } %><% end %>
+      </div>
+      <fieldset>
+        <legend>Meals to plan each day</legend>
+        <div class="toggles">
+          <%= f.collection_check_boxes :meal_kinds_list, Trip::KINDS, :itself, :capitalize do |b| %>
+            <%= b.label { b.check_box + b.text } %>
+          <% end %>
+        </div>
+      </fieldset>
+      <div class="actions fill"><%= f.submit "Create trip", class: "primary" %></div>
+    <% end %>
+
+    <% if @recent_trips.any? %>
+      <div class="panel">
+        <h3>Your recent trips</h3>
+        <ul class="mytrips">
+          <% @recent_trips.each do |trip| %>
+            <li><%= link_to trip_path(trip) do %><span><%= trip.name %></span><small><%= short_date(trip.start_date) %></small><% end %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+  </div>
+</div>
