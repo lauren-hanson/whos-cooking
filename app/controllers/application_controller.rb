@@ -7,6 +7,11 @@ class ApplicationController < ActionController::Base
       cookies[:wc_name].to_s.first(60)
     end
 
+    # A one-tap claim can carry the viewer's name (from the "What's your name?" sheet).
+    def take_name_from_params
+      remember_name(params[:name]) if params[:name].present?
+    end
+
     def remember_name(name)
       name = name.to_s.strip.first(60)
       cookies.permanent[:wc_name] = name if name.present?

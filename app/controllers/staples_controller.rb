@@ -13,7 +13,8 @@ class StaplesController < ApplicationController
 
   def update
     if params[:claim]
-      return redirect_to(trip_path(@trip, anchor: "my-name-form"), alert: "Add your name at the bottom of the page first.") if my_name.blank?
+      take_name_from_params
+      return redirect_to(trip_who_path(@trip, for: "supply", staple_id: @staple.id)) if my_name.blank?
       @staple.update!(who: my_name) if @staple.who.blank?
     else
       @staple.update!(done: params[:done] == "1")

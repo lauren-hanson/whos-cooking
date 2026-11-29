@@ -67,6 +67,22 @@ class SheetsTest < ApplicationSystemTestCase
     assert_selector ".day-tab[aria-selected=true]", text: /sat/i
   end
 
+  test "a one-tap claim without a saved name asks for it and finishes the claim" do
+    @trip.meals.create!(date: Date.new(2026, 12, 3), kind: "dinner", cook: "Kim")
+    visit trip_path(@trip)
+    pick_day "Thu"
+    within(:id, "2026-12-03-dinner") { click_on "I'll clean up" }
+    within "dialog.sheet[open]" do
+      assert_text "What's your name?"
+      fill_in "Your name", with: "Joe"
+      click_on "I'll clean up"
+    end
+    assert_no_selector "dialog.sheet[open]"
+    assert_selector ".toast", text: "You're on cleanup for Thursday dinner. Thanks, Joe!"
+    within(:id, "2026-12-03-dinner") { assert_text "Joe" }
+    within(:id, "2026-12-03-dinner") { assert_no_button "I'll clean up" }
+  end
+
   private
     def pick_day(dow)
       find(".day-tab", text: /#{dow}/i).click

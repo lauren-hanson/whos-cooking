@@ -1,0 +1,17 @@
+<% content_for :title, "Your name · #{@trip.name}" %>
+<%= render layout: "shared/sheet", locals: { trip: @trip, back_path: @back } do %>
+  <%= form_with url: @url, method: @method, class: "stack", data: { turbo_frame: "_top" } do %>
+    <div class="sheet-head">
+      <h3><%= @trip.name %></h3>
+      <h1 id="sheet-title">What's your name?</h1>
+      <p class="hint">Just your first name is fine, <%= @purpose %>. It's saved on this phone.</p>
+    </div>
+    <label for="claim-name">Your name
+      <input type="text" name="name" id="claim-name" required maxlength="60" autocomplete="given-name" autofocus placeholder="e.g. Joe">
+    </label>
+    <div class="actions fill">
+      <button type="submit" class="primary"><%= @action_label %></button>
+      <%= link_to "Cancel", @back, class: "btn", data: { action: "modal#close" } %>
+    </div>
+  <% end %>
+<% end %>

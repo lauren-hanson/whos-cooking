@@ -42,7 +42,8 @@ class MealsController < ApplicationController
   end
 
   def cleanup
-    return redirect_to(trip_path(@trip, anchor: "my-name-form"), alert: "Add your name at the bottom of the page first.") if my_name.blank?
+    take_name_from_params
+    return redirect_to(trip_who_path(@trip, for: "cleanup", meal_id: @meal.id)) if my_name.blank?
     @meal.update!(cleanup: my_name) if @meal.cleanup.blank?
     redirect_to trip_path(@trip, anchor: @meal.slot_key), notice: "You're on cleanup for #{@meal.title}. Thanks, #{my_name}!"
   end

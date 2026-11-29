@@ -25,7 +25,6 @@
   </div>
 </div>
 
-
 <div data-controller="days" data-days-default-value="<%= default_day(@trip).iso8601 %>" data-days-key-value="<%= @trip.token %>">
   <%# Phones: a week strip to pick a day, with one dot per meal. Hidden on larger screens. %>
   <nav class="daystrip" id="days" role="tablist" aria-label="Trip days" data-action="keydown->days#key">
@@ -123,7 +122,11 @@
             <% if staple.who.present? %>
               <%= button_to "Remove", trip_staple_path(@trip, staple), method: :delete, class: "ghost danger", form_class: "button_to", aria: { label: "Remove #{staple.item}" } %>
             <% else %>
-              <%= button_to "I'll bring it", trip_staple_path(@trip, staple), method: :patch, params: { claim: 1 }, form_class: "button_to" %>
+              <% if my_name.present? %>
+                <%= button_to "I'll bring it", trip_staple_path(@trip, staple), method: :patch, params: { claim: 1 }, form_class: "button_to" %>
+              <% else %>
+                <%= link_to "I'll bring it", trip_who_path(@trip, for: "supply", staple_id: staple.id), class: "btn", data: { turbo_frame: "modal" } %>
+              <% end %>
             <% end %>
           </div>
         <% end %>
@@ -137,15 +140,6 @@
     </div>
   </div>
 </section>
-
-<%= form_with url: name_path, method: :patch, class: "me panel", id: "my-name-form", data: { turbo_permanent: true } do %>
-  <label for="name">Your name</label>
-  <div class="row">
-    <input type="text" name="name" id="name" value="<%= my_name %>" maxlength="60" placeholder="e.g. Aunt Kim" autocomplete="given-name">
-    <button type="submit">Save</button>
-  </div>
-  <p class="hint">Fills in forms for you. Saved on this device only.</p>
-<% end %>
 
 <nav class="tabbar" aria-label="Trip sections" data-controller="copy"
      data-copy-text-value="<%= trip_url(@trip) %>" data-copy-title-value="Sign up for a meal: <%= @trip.name %>">

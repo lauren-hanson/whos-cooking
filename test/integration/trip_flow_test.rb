@@ -69,6 +69,16 @@ class TripFlowTest < ActionDispatch::IntegrationTest
     assert_select "dialog.sheet pre.plain-list"
   end
 
+  test "claims can carry a name from the name sheet" do
+    trip = create_trip
+    meal = trip.meals.create!(date: Date.new(2026, 12, 3), kind: "dinner", cook: "Kim")
+    get trip_who_path(trip, for: "cleanup", meal_id: meal.id)
+    assert_select "form[action=?]", cleanup_trip_meal_path(trip, meal)
+    post cleanup_trip_meal_path(trip, meal), params: { name: "Joe" }
+    assert_equal "Joe", meal.reload.cleanup
+    assert_equal "Joe", cookies[:wc_name]
+  end
+
   test "unknown trip is a 404" do
     get trip_path(trip_token: "nope")
     assert_response :not_found
@@ -77,8 +87,7 @@ class TripFlowTest < ActionDispatch::IntegrationTest
   test "staples, shopping ticks, cleanup and notes" do
     trip = create_trip
     meal = trip.meals.create!(date: Date.new(2026, 12, 3), kind: "dinner", cook: "Kim", ingredients_text: "beans")
-    patch name_path, params: { name: "Lee" }
-    post cleanup_trip_meal_path(trip, meal)
+    post cleanup_trip_meal_path(trip, meal), params: { name: "Lee" }
     assert_equal "Lee", meal.reload.cleanup
 
     patch trip_shopping_item_path(trip, meal.shopping_items.first), params: { done: "1" }

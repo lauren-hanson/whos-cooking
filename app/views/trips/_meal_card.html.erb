@@ -16,7 +16,11 @@
     <div class="actions">
       <%= link_to "Edit", edit_trip_meal_path(trip, meal), class: "btn", data: { turbo_frame: "modal" } %>
       <% if meal.cleanup.blank? %>
-        <%= button_to "I'll clean up", cleanup_trip_meal_path(trip, meal), class: "ghost", form_class: "button_to" %>
+        <% if my_name.present? %>
+          <%= button_to "I'll clean up", cleanup_trip_meal_path(trip, meal), class: "ghost", form_class: "button_to" %>
+        <% else %>
+          <%= link_to "I'll clean up", trip_who_path(trip, for: "cleanup", meal_id: meal.id), class: "btn ghost", data: { turbo_frame: "modal" } %>
+        <% end %>
       <% end %>
     </div>
   </article>

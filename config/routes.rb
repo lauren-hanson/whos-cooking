@@ -2,11 +2,11 @@ Rails.application.routes.draw do
   root "trips#new"
 
   resources :trips, only: [ :create ]
-  resource :name, only: [ :update ], controller: "names"
 
   scope "t/:trip_token", as: :trip do
     get "/", to: "trips#show", as: ""
     get "notes", to: "trips#edit", as: :notes
+    get "who", to: "names#new", as: :who
     patch "notes", to: "trips#update"
     resources :meals, only: [ :new, :create, :edit, :update, :destroy ] do
       post :cleanup, on: :member

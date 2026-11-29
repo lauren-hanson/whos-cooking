@@ -1,12 +1,12 @@
 require "test_helper"
 
 # Capybara 3.40 resets Chrome by sending Storage.clearDataForOrigin with origin "*",
-# which Chrome 158 rejects ("* is not a valid URL"). Clear cookies the supported way
-# instead. Remove once Capybara ships a fix.
+# which Chrome 158 rejects ("* is not a valid URL"). Clear all of the browser's
+# cookies instead (the page is already about:blank here). Remove once Capybara ships a fix.
 module ChromeResetWorkaround
   def execute_cdp(cmd, **args)
     if cmd == "Storage.clearDataForOrigin" && args[:origin] == "*"
-      browser.manage.delete_all_cookies
+      super("Network.clearBrowserCookies")
     else
       super
     end
