@@ -25,25 +25,36 @@
   </div>
 </div>
 
-<%= form_with url: name_path, method: :patch, class: "me", id: "my-name-form", data: { turbo_permanent: true } do %>
-  <label for="name">Your name</label>
-  <div class="row">
-    <input type="text" name="name" id="name" value="<%= my_name %>" maxlength="60" placeholder="e.g. Aunt Kim" autocomplete="given-name">
-    <button type="submit">Save</button>
-  </div>
-  <p class="hint">Fills in forms for you. Saved on this device only.</p>
-<% end %>
 
-<section class="days" id="days" aria-label="Meals by day">
-  <% @trip.days.each do |date, day_slots| %>
-    <div class="day">
-      <h2><%= day_name(date) %> <span><%= short_date(date) %></span></h2>
-      <% day_slots.each do |slot| %>
-        <%= render "meal_card", trip: @trip, slot: slot, meal: @trip.meals_by_slot[slot.key] %>
-      <% end %>
-    </div>
-  <% end %>
-</section>
+<div data-controller="days" data-days-default-value="<%= default_day(@trip).iso8601 %>" data-days-key-value="<%= @trip.token %>">
+  <%# Phones: a week strip to pick a day, with one dot per meal. Hidden on larger screens. %>
+  <nav class="daystrip" id="days" role="tablist" aria-label="Trip days" data-action="keydown->days#key">
+    <% @trip.days.each do |date, day_slots| %>
+      <% covered = day_slots.count { @trip.meals_by_slot.key?(it.key) } %>
+      <button type="button" class="day-tab" role="tab" id="tab-<%= date.iso8601 %>" aria-controls="day-<%= date.iso8601 %>"
+              aria-selected="false" tabindex="-1" data-days-target="tab" data-date="<%= date.iso8601 %>" data-action="days#select"
+              aria-label="<%= day_name(date) %>, <%= short_date(date) %>: <%= covered %> of <%= day_slots.size %> meals covered">
+        <span class="dow"><%= date.strftime("%a") %></span>
+        <span class="num"><%= date.day %></span>
+        <span class="dots" aria-hidden="true">
+          <% day_slots.each do |slot| %><i class="dot<%= " on" if @trip.meals_by_slot.key?(slot.key) %>"></i><% end %>
+        </span>
+      </button>
+    <% end %>
+  </nav>
+
+  <section class="days" aria-label="Meals by day">
+    <% @trip.days.each do |date, day_slots| %>
+      <div class="day" id="day-<%= date.iso8601 %>" role="tabpanel" aria-labelledby="tab-<%= date.iso8601 %>"
+           data-days-target="panel" data-date="<%= date.iso8601 %>">
+        <h2><%= day_name(date) %> <span><%= short_date(date) %></span></h2>
+        <% day_slots.each do |slot| %>
+          <%= render "meal_card", trip: @trip, slot: slot, meal: @trip.meals_by_slot[slot.key] %>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+</div>
 
 <section class="lower">
   <div class="panel" id="shopping">
@@ -119,13 +130,22 @@
       </div>
       <%= form_with model: Staple.new, url: trip_staples_path(@trip), class: "inline", id: "new-staple-form",
             data: { turbo_permanent: true, controller: "reset", action: "turbo:submit-end->reset#reset" } do |f| %>
-        <%= f.text_field :item, required: true, maxlength: 80, placeholder: "Item (coffee, ice, paper towels)", aria: { label: "Staple item" } %>
-        <%= f.text_field :who, maxlength: 60, placeholder: "Who's bringing it", aria: { label: "Who's bringing it" } %>
-        <%= f.submit "Add", class: "primary" %>
+        <%= f.text_field :item, class: "f-item", required: true, maxlength: 80, placeholder: "Item (coffee, ice, paper towels)", aria: { label: "Staple item" } %>
+        <%= f.text_field :who, class: "f-who", maxlength: 60, placeholder: "Who's bringing it", aria: { label: "Who's bringing it" } %>
+        <%= f.submit "Add", class: "primary f-add" %>
       <% end %>
     </div>
   </div>
 </section>
+
+<%= form_with url: name_path, method: :patch, class: "me panel", id: "my-name-form", data: { turbo_permanent: true } do %>
+  <label for="name">Your name</label>
+  <div class="row">
+    <input type="text" name="name" id="name" value="<%= my_name %>" maxlength="60" placeholder="e.g. Aunt Kim" autocomplete="given-name">
+    <button type="submit">Save</button>
+  </div>
+  <p class="hint">Fills in forms for you. Saved on this device only.</p>
+<% end %>
 
 <nav class="tabbar" aria-label="Trip sections" data-controller="copy"
      data-copy-text-value="<%= trip_url(@trip) %>" data-copy-title-value="Sign up for a meal: <%= @trip.name %>">

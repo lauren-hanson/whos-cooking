@@ -10,6 +10,7 @@ class SheetsTest < ApplicationSystemTestCase
 
   test "cover a meal in a sheet without leaving the trip" do
     visit trip_path(@trip)
+    pick_day "Fri"
     within(:id, "2026-12-04-lunch") { click_on "I'll cover this" }
 
     assert_selector "dialog.sheet[open]"
@@ -28,6 +29,7 @@ class SheetsTest < ApplicationSystemTestCase
 
   test "close a sheet with the X, Cancel, Escape and the backdrop" do
     visit trip_path(@trip)
+    pick_day "Sat"
 
     within(:id, "2026-12-05-dinner") { click_on "I'll cover this" }
     find("dialog.sheet .sheet-close").click
@@ -47,8 +49,29 @@ class SheetsTest < ApplicationSystemTestCase
     assert_no_selector "dialog.sheet[open]"
 
     assert_current_path trip_path(@trip)
-    assert_selector ".meal.open", count: 8
+    assert_selector ".meal.open", count: 3
   end
+
+  test "week strip shows one day at a time with a dot per meal" do
+    @trip.meals.create!(date: Date.new(2026, 12, 3), kind: "dinner", cook: "Kim")
+    visit trip_path(@trip)
+    assert_selector ".day-tab", count: 4
+    assert_selector ".day-tab[aria-selected=true]", text: /fri/i   # first day with an open meal
+    assert_selector "#tab-2026-12-03 .dot.on", count: 1
+    assert_selector ".day.is-active", count: 1
+    assert_selector ".meal", visible: true, count: 3
+
+    pick_day "Sun"
+    assert_selector ".meal", visible: true, count: 1
+    find(".day-tab[aria-selected=true]").send_keys(:left)
+    assert_selector ".day-tab[aria-selected=true]", text: /sat/i
+  end
+
+  private
+    def pick_day(dow)
+      find(".day-tab", text: /#{dow}/i).click
+      assert_selector ".day-tab[aria-selected=true]", text: /#{dow}/i
+    end
 
   test "editing notes in a sheet" do
     visit trip_path(@trip)

@@ -152,7 +152,7 @@ legend { font-size: 14px; font-weight: 500; color: var(--muted); padding: 0; mar
 .lower { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
 .side { display: grid; gap: 20px; min-width: 0; }
 .panel-head { display: flex; justify-content: space-between; gap: 12px; align-items: start; flex-wrap: wrap; }
-#shopping, #staples, #notes { scroll-margin-top: 16px; }
+#shopping, #staples, #notes, #my-name-form { scroll-margin-top: 16px; }
 .shop-group { display: grid; gap: 0; }
 .shop-group h3 { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
 .check { display: flex; gap: 12px; align-items: center; min-height: var(--tap); font-size: 16.5px; color: var(--fg); font-weight: 400; cursor: pointer; }
@@ -161,8 +161,11 @@ legend { font-size: 14px; font-weight: 500; color: var(--muted); padding: 0; mar
 .staple { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding-block: 2px; border-bottom: 1px solid var(--line); }
 .staple:last-child { border-bottom: 0; }
 .who { font-size: 14px; color: var(--muted); }
-.inline { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-.inline > :first-child { grid-column: 1 / -1; }
+/* Add-a-staple form: item on its own row on phones, then who + Add. Placed by class, not order. */
+.inline { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "item item" "who add"; gap: 8px; align-items: stretch; }
+.inline .f-item { grid-area: item; }
+.inline .f-who { grid-area: who; }
+.inline .f-add { grid-area: add; min-width: 88px; }
 .plain-list { white-space: pre-wrap; font-family: var(--body); font-size: 16px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin: 0; overflow-x: auto; }
 
 /* Bottom bar: trip sections and Share, within thumb reach on phones. */
@@ -184,8 +187,7 @@ legend { font-size: 14px; font-weight: 500; color: var(--muted); padding: 0; mar
 /* ---------- Larger phones / small tablets ---------- */
 @media (min-width: 480px) {
   .row2 { grid-template-columns: 1fr 1fr; }
-  .inline { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; }
-  .inline > :first-child { grid-column: auto; }
+  .inline { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; grid-template-areas: "item who add"; }
   .meal.open .actions > .btn { flex: 0 1 auto; }
 }
 
@@ -285,4 +287,36 @@ body.has-tabbar .toasts { bottom: calc(var(--tabbar-h) + 12px + env(safe-area-in
 @media (prefers-reduced-motion: reduce) {
   dialog.sheet, dialog.sheet::backdrop, .toast { animation: none; }
   .toast { transition: none; }
+}
+
+/* ---------- Week strip (phones): pick a day, see its meals ---------- */
+.daystrip {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left)));
+  padding: 10px max(16px, env(safe-area-inset-left));
+  background: var(--bg); border-bottom: 1px solid var(--line); scroll-margin-top: 0;
+}
+.daystrip::-webkit-scrollbar { display: none; }
+.day-tab {
+  flex: 1 0 64px; max-width: 96px; min-height: 78px; scroll-snap-align: start;
+  display: grid; justify-items: center; align-content: center; gap: 2px; padding: 8px 6px;
+  border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--fg);
+}
+.day-tab .dow { font-size: 12.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.day-tab .num { font-family: var(--display); font-size: 26px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.day-tab .dots { display: flex; gap: 4px; margin-top: 5px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--amber); }
+.dot.on { background: var(--forest); border-color: var(--forest); }
+.day-tab[aria-selected="true"] { background: var(--forest); border-color: var(--forest); color: var(--on-forest); }
+.day-tab[aria-selected="true"] .dow { color: inherit; opacity: .85; }
+.day-tab[aria-selected="true"] .dot { border-color: var(--on-forest); }
+.day-tab[aria-selected="true"] .dot.on { background: var(--on-forest); }
+.js-days .days { margin-top: 16px; }
+.js-days .day:not(.is-active) { display: none; }
+
+@media (min-width: 720px) {
+  .daystrip { display: none; }
+  .js-days .days { margin-top: 0; }
+  .js-days .day:not(.is-active) { display: grid; }
 }

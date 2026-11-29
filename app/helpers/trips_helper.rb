@@ -2,6 +2,15 @@ module TripsHelper
   def day_name(date) = date.strftime("%A")
   def short_date(date) = date.strftime("%b %-d")
 
+  # The day the trip view opens on: today during the trip, otherwise the first
+  # day that still has an open meal, otherwise the first day.
+  def default_day(trip)
+    dates = trip.days.map(&:first)
+    return Date.current if dates.include?(Date.current)
+    open_day = trip.days.find { |_, slots| slots.any? { !trip.meals_by_slot.key?(it.key) } }
+    open_day&.first || dates.first
+  end
+
   def trip_date_range(trip)
     "#{day_name(trip.start_date)}, #{short_date(trip.start_date)} – #{day_name(trip.end_date)}, #{short_date(trip.end_date)}"
   end
