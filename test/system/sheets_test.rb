@@ -22,7 +22,7 @@ class SheetsTest < ApplicationSystemTestCase
     end
 
     assert_no_selector "dialog.sheet[open]"
-    assert_selector ".toast", text: "Lunch is yours"
+    assert_selector ".toast[role=status]", text: "Friday lunch is yours"
     within(:id, "2026-12-04-lunch") { assert_text "Bagels from town" }
     assert_selector ".tally b", text: "1 of 8"
   end

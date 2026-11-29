@@ -40,7 +40,7 @@ class TripFlowTest < ActionDispatch::IntegrationTest
     trip.meals.create!(date: Date.new(2026, 12, 3), kind: "dinner", cook: "Kim")
     post trip_meals_path(trip), params: { meal: { date: "2026-12-03", kind: "dinner", cook: "Lee" } }
     follow_redirect!
-    assert_select ".toast", /Kim just claimed that meal/
+    assert_select "#flash p[data-kind=alert]", /Kim just claimed that meal/
     assert_equal "Kim", trip.meals.sole.cook
   end
 

@@ -35,9 +35,10 @@
 
       <footer>Anyone with a trip's link can view and edit it, so share it only with your group.</footer>
     </div>
-    <div class="toasts" aria-live="polite">
-      <% if notice %><p class="toast ok" role="status" data-controller="toast" data-action="click->toast#dismiss"><%= notice %></p><% end %>
-      <% if alert %><p class="toast warn" role="alert" data-controller="toast" data-action="click->toast#dismiss"><%= alert %></p><% end %>
+    <div class="toasts" id="toasts" aria-live="polite" data-turbo-permanent data-controller="toasts"></div>
+    <div id="flash" hidden>
+      <% if notice %><p data-kind="notice"><%= notice %></p><% end %>
+      <% if alert %><p data-kind="alert"><%= alert %></p><% end %>
     </div>
   </body>
 </html>

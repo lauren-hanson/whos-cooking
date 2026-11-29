@@ -16,7 +16,7 @@ class MealsController < ApplicationController
     @meal = @trip.meals.new(meal_params)
     if @meal.save
       remember_name(@meal.cook)
-      redirect_to trip_path(@trip, anchor: @meal.slot_key), notice: "#{@meal.label} is yours. Thanks, #{@meal.cook}!"
+      redirect_to trip_path(@trip, anchor: @meal.slot_key), notice: "#{@meal.title} is yours. Thanks, #{@meal.cook}!"
     elsif (existing = @trip.meals.find_by(date: @meal.date, kind: @meal.kind))
       redirect_to trip_path(@trip, anchor: existing.slot_key), alert: "#{existing.cook} just claimed that meal."
     else
@@ -30,7 +30,7 @@ class MealsController < ApplicationController
   def update
     if @meal.update(meal_params.except(:date, :kind))
       remember_name(@meal.cook) if @meal.cook.casecmp?(my_name) || my_name.blank?
-      redirect_to trip_path(@trip, anchor: @meal.slot_key), notice: "Meal saved."
+      redirect_to trip_path(@trip, anchor: @meal.slot_key), notice: "#{@meal.title} saved."
     else
       render :edit, status: :unprocessable_entity
     end
@@ -38,13 +38,13 @@ class MealsController < ApplicationController
 
   def destroy
     @meal.destroy
-    redirect_to trip_path(@trip, anchor: @meal.slot_key), notice: "#{@meal.date.strftime('%A')} #{@meal.kind} is open again."
+    redirect_to trip_path(@trip, anchor: @meal.slot_key), notice: "#{@meal.title.capitalize} is open again."
   end
 
   def cleanup
     return redirect_to(trip_path(@trip, anchor: "my-name-form"), alert: "Add your name at the bottom of the page first.") if my_name.blank?
     @meal.update!(cleanup: my_name) if @meal.cleanup.blank?
-    redirect_to trip_path(@trip, anchor: @meal.slot_key), notice: "Thanks for taking cleanup."
+    redirect_to trip_path(@trip, anchor: @meal.slot_key), notice: "You're on cleanup for #{@meal.title}. Thanks, #{my_name}!"
   end
 
   private

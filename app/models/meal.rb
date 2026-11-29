@@ -11,6 +11,7 @@ class Meal < ApplicationRecord
 
   def slot_key = "#{date.iso8601}-#{kind}"
   def label = kind.capitalize
+  def title = "#{date.strftime("%A")} #{kind}"
 
   # Ingredients as one-per-line text, for the form.
   def ingredients_text
