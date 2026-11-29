@@ -14,7 +14,7 @@
     <% end %>
     <% if meal.notes.present? %><p class="note"><%= meal.notes %></p><% end %>
     <div class="actions">
-      <%= link_to "Edit", edit_trip_meal_path(trip, meal), class: "btn" %>
+      <%= link_to "Edit", edit_trip_meal_path(trip, meal), class: "btn", data: { turbo_frame: "modal" } %>
       <% if meal.cleanup.blank? %>
         <%= button_to "I'll clean up", cleanup_trip_meal_path(trip, meal), class: "ghost", form_class: "button_to" %>
       <% end %>
@@ -27,7 +27,7 @@
       <span class="pill free">Open</span>
     </div>
     <div class="actions">
-      <%= link_to "I'll cover this", new_trip_meal_path(trip, date: slot.date.iso8601, kind: slot.kind), class: "btn primary" %>
+      <%= link_to "I'll cover this", new_trip_meal_path(trip, date: slot.date.iso8601, kind: slot.kind), class: "btn primary", data: { turbo_frame: "modal" } %>
     </div>
   </article>
 <% end %>

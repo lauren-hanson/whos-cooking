@@ -1,0 +1,22 @@
+<%# Secondary trip tasks. Opened from the trip page they appear as a sheet over it
+    (bottom sheet on phones, centered dialog on larger screens). Opened directly they
+    render as a page with a clear way back to the trip. %>
+<% if turbo_frame_request? %>
+  <%= turbo_frame_tag "modal" do %>
+    <dialog class="sheet" aria-labelledby="sheet-title"
+            data-controller="modal" data-action="close->modal#cleared click->modal#backdrop turbo:submit-end->modal#submitted">
+      <div class="sheet-bar">
+        <span class="grabber" aria-hidden="true"></span>
+        <button type="button" class="sheet-close" data-action="modal#close" aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body"><%= yield %></div>
+    </dialog>
+  <% end %>
+<% else %>
+  <%= link_to back_path, class: "back-link" do %>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><%= trip.name %>
+  <% end %>
+  <div class="panel narrow"><%= yield %></div>
+<% end %>

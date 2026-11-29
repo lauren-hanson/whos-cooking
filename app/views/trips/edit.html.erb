@@ -1,14 +1,16 @@
 <% content_for :title, "Notes · #{@trip.name}" %>
-<%= form_with model: @trip, url: trip_notes_path(@trip), method: :patch, class: "panel stack narrow" do |f| %>
-  <div>
-    <h3><%= @trip.name %></h3>
-    <h1 style="font-size:32px">Allergies &amp; house notes</h1>
-  </div>
-  <%= render "shared/errors", record: @trip %>
-  <%= f.label :notes do %>Notes for everyone planning a meal<%= f.text_area :notes, rows: 10, maxlength: 4000, autofocus: true,
-        placeholder: "e.g. Sam: no nuts. Grandpa: low salt. 11 people, 3 kids. Grill on the deck, small oven." %><% end %>
-  <div class="actions fill">
-    <%= f.submit "Save notes", class: "primary" %>
-    <%= link_to "Cancel", trip_path(@trip), class: "btn" %>
-  </div>
+<%= render layout: "shared/sheet", locals: { trip: @trip, back_path: trip_path(@trip, anchor: "notes") } do %>
+  <%= form_with model: @trip, url: trip_notes_path(@trip), method: :patch, class: "stack", data: { turbo_frame: "_top" } do |f| %>
+    <div class="sheet-head">
+      <h3><%= @trip.name %></h3>
+      <h1 id="sheet-title">Allergies &amp; house notes</h1>
+    </div>
+    <%= render "shared/errors", record: @trip %>
+    <%= f.label :notes do %>Notes for everyone planning a meal<%= f.text_area :notes, rows: 8, maxlength: 4000, autofocus: true,
+          placeholder: "e.g. Sam: no nuts. Grandpa: low salt. 11 people, 3 kids. Grill on the deck, small oven." %><% end %>
+    <div class="actions fill">
+      <%= f.submit "Save notes", class: "primary" %>
+      <%= link_to "Cancel", trip_path(@trip, anchor: "notes"), class: "btn", data: { action: "modal#close" } %>
+    </div>
+  <% end %>
 <% end %>

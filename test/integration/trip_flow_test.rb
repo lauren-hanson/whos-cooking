@@ -40,7 +40,7 @@ class TripFlowTest < ActionDispatch::IntegrationTest
     trip.meals.create!(date: Date.new(2026, 12, 3), kind: "dinner", cook: "Kim")
     post trip_meals_path(trip), params: { meal: { date: "2026-12-03", kind: "dinner", cook: "Lee" } }
     follow_redirect!
-    assert_select ".notice", /Kim just claimed that meal/
+    assert_select ".toast", /Kim just claimed that meal/
     assert_equal "Kim", trip.meals.sole.cook
   end
 
@@ -48,6 +48,25 @@ class TripFlowTest < ActionDispatch::IntegrationTest
     post trips_path, params: { trip: { name: "", start_date: "2026-12-06", end_date: "2026-12-03", meal_kinds_list: [ "" ] } }
     assert_response :unprocessable_entity
     assert_select ".errors"
+  end
+
+  test "meal form opens as a sheet from the trip page and as a page on its own" do
+    trip = create_trip
+    get new_trip_meal_path(trip, date: "2026-12-03", kind: "dinner"), headers: { "Turbo-Frame" => "modal" }
+    assert_select "turbo-frame#modal dialog.sheet form[data-turbo-frame=_top]"
+    assert_select "dialog.sheet .sheet-close[aria-label=Close]"
+
+    get new_trip_meal_path(trip, date: "2026-12-03", kind: "dinner")
+    assert_select "dialog.sheet", 0
+    assert_select "a.back-link[href=?]", trip_path(trip, anchor: "2026-12-03-dinner"), text: /Lake weekend/
+  end
+
+  test "notes and text list open as sheets" do
+    trip = create_trip
+    get trip_notes_path(trip), headers: { "Turbo-Frame" => "modal" }
+    assert_select "dialog.sheet h1#sheet-title", /house notes/
+    get trip_shopping_list_path(trip), headers: { "Turbo-Frame" => "modal" }
+    assert_select "dialog.sheet pre.plain-list"
   end
 
   test "unknown trip is a 404" do

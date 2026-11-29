@@ -1,2 +1,4 @@
 <% content_for :title, "#{slot_title(@meal).capitalize} · #{@trip.name}" %>
-<%= render "form", trip: @trip, meal: @meal %>
+<%= render layout: "shared/sheet", locals: { trip: @trip, back_path: trip_path(@trip, anchor: @meal.slot_key) } do %>
+  <%= render "form", trip: @trip, meal: @meal %>
+<% end %>

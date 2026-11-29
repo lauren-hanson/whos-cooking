@@ -1,6 +1,9 @@
 <% content_for :title, @trip.name %>
 <% content_for :body_class, "has-tabbar" %>
 <%= turbo_stream_from @trip %>
+<%# Sheets for covering a meal, notes and the text list load here. Permanent so a
+    live refresh from someone else never closes a form you're filling in. %>
+<%= turbo_frame_tag "modal", data: { turbo_permanent: true } %>
 <% slots = @trip.slots; covered = @trip.covered_count %>
 
 <div class="stack" style="gap:16px">
@@ -49,7 +52,7 @@
         <h2>Shopping list</h2>
         <p class="hint">Built from what each meal needs. Tick items off at the store.</p>
       </div>
-      <%= link_to "Text-friendly list", trip_shopping_list_path(@trip), class: "btn" %>
+      <%= link_to "Text-friendly list", trip_shopping_list_path(@trip), class: "btn", data: { turbo_frame: "modal" } %>
     </div>
     <% groups = slots.filter_map { |s| m = @trip.meals_by_slot[s.key]; [s, m] if m&.shopping_items&.any? } %>
     <% if groups.empty? %>
@@ -79,7 +82,7 @@
           <h2>Allergies &amp; house notes</h2>
           <p class="hint">Diets, allergies, headcount, what the kitchen has. Check this before you plan.</p>
         </div>
-        <%= link_to "Edit", trip_notes_path(@trip), class: "btn" %>
+        <%= link_to "Edit", trip_notes_path(@trip), class: "btn", data: { turbo_frame: "modal" } %>
       </div>
       <% if @trip.notes.present? %>
         <p class="note" style="color:var(--fg)"><%= @trip.notes %></p>

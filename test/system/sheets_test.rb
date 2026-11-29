@@ -1,0 +1,63 @@
+require "application_system_test_case"
+
+class SheetsTest < ApplicationSystemTestCase
+  driven_by :selenium, using: :headless_chrome, screen_size: [ 390, 844 ]
+
+  setup do
+    @trip = Trip.create!(name: "Lake weekend", start_date: Date.new(2026, 12, 3), end_date: Date.new(2026, 12, 6),
+                         first_meal: "dinner", last_meal: "breakfast", meal_kinds_list: Trip::KINDS)
+  end
+
+  test "cover a meal in a sheet without leaving the trip" do
+    visit trip_path(@trip)
+    within(:id, "2026-12-04-lunch") { click_on "I'll cover this" }
+
+    assert_selector "dialog.sheet[open]"
+    assert_current_path trip_path(@trip)
+    within "dialog.sheet" do
+      fill_in "Who's covering it", with: "Kim"
+      fill_in "What's the plan", with: "Bagels from town"
+      click_on "Save meal"
+    end
+
+    assert_no_selector "dialog.sheet[open]"
+    assert_selector ".toast", text: "Lunch is yours"
+    within(:id, "2026-12-04-lunch") { assert_text "Bagels from town" }
+    assert_selector ".tally b", text: "1 of 8"
+  end
+
+  test "close a sheet with the X, Cancel, Escape and the backdrop" do
+    visit trip_path(@trip)
+
+    within(:id, "2026-12-05-dinner") { click_on "I'll cover this" }
+    find("dialog.sheet .sheet-close").click
+    assert_no_selector "dialog.sheet[open]"
+
+    within(:id, "2026-12-05-dinner") { click_on "I'll cover this" }
+    within("dialog.sheet") { click_on "Cancel" }
+    assert_no_selector "dialog.sheet[open]"
+
+    within(:id, "2026-12-05-dinner") { click_on "I'll cover this" }
+    find("dialog.sheet").send_keys(:escape)
+    assert_no_selector "dialog.sheet[open]"
+
+    click_on "Text-friendly list"
+    assert_selector "dialog.sheet[open] pre.plain-list"
+    page.driver.browser.action.move_to_location(10, 10).click.perform
+    assert_no_selector "dialog.sheet[open]"
+
+    assert_current_path trip_path(@trip)
+    assert_selector ".meal.open", count: 8
+  end
+
+  test "editing notes in a sheet" do
+    visit trip_path(@trip)
+    within("#notes") { click_on "Edit" }
+    within("dialog.sheet") do
+      fill_in "Notes for everyone planning a meal", with: "Sam: no nuts"
+      click_on "Save notes"
+    end
+    assert_no_selector "dialog.sheet[open]"
+    within("#notes") { assert_text "Sam: no nuts" }
+  end
+end

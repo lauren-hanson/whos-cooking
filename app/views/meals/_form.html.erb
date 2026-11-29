@@ -1,7 +1,8 @@
-<%= form_with model: meal, url: meal.persisted? ? trip_meal_path(trip, meal) : trip_meals_path(trip), class: "panel stack narrow" do |f| %>
-  <div>
+<%= form_with model: meal, url: meal.persisted? ? trip_meal_path(trip, meal) : trip_meals_path(trip), class: "stack",
+      data: { turbo_frame: "_top" } do |f| %>
+  <div class="sheet-head">
     <h3><%= trip.name %></h3>
-    <h1 style="font-size:32px"><%= slot_title(meal).capitalize %></h1>
+    <h1 id="sheet-title"><%= slot_title(meal).capitalize %></h1>
     <p class="dates"><%= short_date(meal.date) %></p>
   </div>
   <%= render "shared/errors", record: meal %>
@@ -20,10 +21,10 @@
   <%= f.label :notes do %>Notes<%= f.text_area :notes, rows: 2, maxlength: 1000, placeholder: "Pickup time, oven or grill needs, recipe link" %><% end %>
   <div class="actions fill">
     <%= f.submit "Save meal", class: "primary" %>
-    <%= link_to "Cancel", trip_path(trip, anchor: meal.slot_key), class: "btn" %>
+    <%= link_to "Cancel", trip_path(trip, anchor: meal.slot_key), class: "btn", data: { action: "modal#close" } %>
   </div>
 <% end %>
 <% if meal.persisted? %>
   <%= button_to "Give up this meal", trip_meal_path(trip, meal), method: :delete, class: "ghost danger",
-        form: { data: { turbo_confirm: "Reopen this meal so someone else can take it?" } } %>
+        form_class: "give-up", form: { data: { turbo_confirm: "Reopen this meal so someone else can take it?", turbo_frame: "_top" } } %>
 <% end %>
